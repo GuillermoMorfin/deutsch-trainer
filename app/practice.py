@@ -3,15 +3,16 @@
 Each day's vocab session uses 2-3 of these, never the same set as the previous session day:
 
   match    timed match-pairs: 6 German ↔ 6 English (recall of meaning)
-  listen   hear a German word, pick its meaning (know it by ear, not just its spelling)
   gender   der/die/das sorting: drag (or tap) nouns into the gender boxes
   plural   der Baum → die Bäume / Baume / Bäumen / Baums (plural patterns)
   perfekt  fahren → ist gefahren / hat gefahren / ist gefahrt / hat gefahrt (haben/sein + Partizip II)
   cloze    gaps in yesterday's text: pick the missing word
 
 Every format has to need real German knowledge: meaning, gender, a form, or a word in context.
-(An 'odd one out' by lesson theme and a hear-the-word-pick-the-spelling game were dropped: the book's
-lesson themes aren't real categories, and matching a sound to its spelling needs no German.)
+(Dropped: 'odd one out' by lesson theme, since the book's themes aren't real categories, and two
+listening games, hear-the-word → pick the spelling and hear-the-word → pick the meaning. The learner found
+both too basic: listening to one word isn't German comprehension; the Hören texts do that properly.)
+Every day includes at least one of the learner's favourites (match, gender, plural).
 
 They use words you have met (ladder words, known lesson words; A1 words fill gaps) and don't move
 words on the ladder: they are extra exposure, logged in practice_log for the activity stats.
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import json
 import random
+from itertools import combinations
 import sqlite3
 
 from .db import row_to_dict
@@ -28,7 +30,6 @@ from .ladder import _sentences, display, gloss_column, gloss_of, tidy_quotes
 
 FORMATS = {
     "match": "Paare finden",
-    "listen": "Hören: Was bedeutet das?",
     "gender": "der · die · das",
     "plural": "Der Plural",
     "perfekt": "Perfekt: hat oder ist?",
@@ -90,29 +91,6 @@ def build_match(conn, rng, col):
     pairs = [{"id": w["id"], "de": display(w), "en": gloss_of(w, col)} for w in pick[:n]]
     return {"seconds": 60, "pairs": pairs,
             "boards": [pairs[i:i + MATCH_PAIRS] for i in range(0, n, MATCH_PAIRS)]}
-
-
-def build_listen(conn, rng, col):
-    """Hear the word (with its article), choose what it means: you have to know it by ear."""
-    words = [w for w in met_words(conn) if gloss_of(w, col)]
-    rounds = []
-    for w in _take(words, 6, rng, prefer=4):
-        answer = gloss_of(w, col)
-        same = [x for x in words if x["pos"] == w["pos"] and gloss_of(x, col).lower() != answer.lower()]
-        others, seen = [], {answer.lower()}
-        for o in _take(same, 12, rng):
-            g = gloss_of(o, col)
-            if g.lower() not in seen:
-                others.append(g)
-                seen.add(g.lower())
-            if len(others) == 3:
-                break
-        if len(others) < 3:
-            continue
-        options = [answer, *others]
-        rng.shuffle(options)
-        rounds.append({"say": display(w), "answer": answer, "word": display(w), "options": options})
-    return {"rounds": rounds[:5]} if len(rounds) >= 4 else None
 
 
 def build_gender(conn, rng, col):
@@ -260,7 +238,7 @@ def build_cloze(conn, rng, col):
     return {"text_id": row["id"], "text_title": row["title"], "items": chosen} if all_forms else None
 
 
-BUILDERS = {"match": build_match, "listen": build_listen, "gender": build_gender, "plural": build_plural,
+BUILDERS = {"match": build_match, "gender": build_gender, "plural": build_plural,
             "perfekt": build_perfekt, "cloze": build_cloze}
 
 
@@ -274,8 +252,12 @@ def _today(conn: sqlite3.Connection) -> str:
     return conn.execute("SELECT date('now', 'localtime')").fetchone()[0]
 
 
+FAVOURITES = ("match", "gender", "plural")     # the learner asked for more of these
+
+
 def formats_for_day(conn: sqlite3.Connection, day: str | None = None) -> list[str]:
-    """The day's formats: fixed once chosen; 2-3 that the previous session day didn't use."""
+    """The day's formats: fixed once chosen; 2-3, never the same set as the previous session day,
+    and always at least one favourite."""
     day = day or _today(conn)
     row = conn.execute("SELECT formats FROM practice_day WHERE day = ?", (day,)).fetchone()
     if row and all(k in FORMATS for k in json.loads(row[0])):
@@ -286,14 +268,15 @@ def formats_for_day(conn: sqlite3.Connection, day: str | None = None) -> list[st
     n = 3 if minutes >= 30 else 2
     eligible = [k for k in ORDER if build(conn, k, seed=0)]
     rng = random.Random(day)
-    fresh = [k for k in eligible if k not in prev]
-    rng.shuffle(fresh)
-    chosen = fresh[:n]
-    if len(chosen) < 2:                    # few formats possible yet: top up, but keep the set different
-        again = [k for k in eligible if k not in chosen]
-        rng.shuffle(again)
-        chosen += again[:2 - len(chosen)]
-    chosen.sort(key=ORDER.index)
+    fav = set(FAVOURITES) & set(eligible)
+    chosen = eligible[:n]
+    for size in (n, 2):                                    # prefer the full number of games
+        good = [set(c) for c in combinations(eligible, min(size, len(eligible)))
+                if set(c) != prev and (set(c) & fav or not fav)]
+        if good:
+            fewest = min(len(c & prev) for c in good)       # as little overlap with yesterday as possible
+            chosen = sorted(rng.choice([c for c in good if len(c & prev) == fewest]), key=ORDER.index)
+            break
     conn.execute("INSERT OR REPLACE INTO practice_day (day, formats) VALUES (?, ?)", (day, json.dumps(chosen)))
     return chosen
 

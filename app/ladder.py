@@ -1,13 +1,14 @@
-"""The vocabulary ladder: every word climbs five steps from recognition to free production.
+"""The vocabulary ladder: every word climbs four steps, all multiple choice (no typing; the learner
+wants the connection and the article, not perfect spelling).
 
   1  met in a reader text (the only way a new word enters; no bare new cards)
   2  multiple choice DE → EN (4 options, distractors from the same lesson and word type)
   3  multiple choice EN → DE (for nouns one distractor is the right noun with the wrong article)
-  4  cued recall: the sentence from the text with a gap and the first letter       ┐ scheduled with
-  5  full production: English cue → type the German (nouns with article)          ┘ FSRS (card table)
+  4  learned: one FSRS card (card table) that comes back at growing intervals, asked as multiple
+     choice (nouns always EN → DE so the article is tested; other words alternate directions)
 
 Rules: two correct answers at a step promote the word; a miss demotes it one step (never below 2,
-never back to 1). Steps 2-3 are practised again within the session; steps 4-5 come back when FSRS
+never back to 1). Steps 2-3 are practised again within the session; step 4 comes back when FSRS
 says so. Every card shows the sentence the word was met in.
 """
 
@@ -21,14 +22,15 @@ from datetime import datetime, timedelta
 
 from fsrs import State
 
-from .answers import ARTICLES, check_answer, expected_form
+from .answers import ARTICLES, expected_form
 from .db import row_to_dict
 
 STEP_NAMES = {0: "wartet auf einen Text", 1: "im Text gesehen", 2: "erkennen (DE → EN)",
-              3: "auswählen (EN → DE)", 4: "mit Hilfe schreiben", 5: "frei schreiben"}
+              3: "auswählen (EN → DE)", 4: "gelernt, wird wiederholt"}
 PROMOTE_AFTER = 2         # correct answers at a step before moving up
 LOWEST_PRACTICE_STEP = 2  # misses never drop below this (step 1 = met in context, already done)
-FSRS_FROM = 4             # steps 4-5 are scheduled with FSRS
+FSRS_FROM = 4             # step 4 is scheduled with FSRS
+MAX_STEP = 4
 FIRST_FSRS_DELAY = timedelta(days=1)
 MC_PER_SESSION = 10       # words at steps 1-3 practised per session
 
@@ -64,7 +66,7 @@ def step_of(conn: sqlite3.Connection, lemma_id: int) -> int | None:
 
 
 def ensure_card(conn: sqlite3.Connection, lemma_id: int, at: datetime) -> int:
-    """The FSRS card for steps 4-5 (direction 'produce'). Created on reaching step 4; a card that
+    """The FSRS card for step 4 (direction 'produce'). Created on reaching step 4; a card that
     already exists (e.g. the word was demoted and climbed back) is simply due again tomorrow."""
     due = _db(at + FIRST_FSRS_DELAY)
     row = conn.execute("SELECT id, due FROM card WHERE lemma_id = ? AND direction = 'produce'", (lemma_id,)).fetchone()
@@ -93,7 +95,7 @@ def record(conn: sqlite3.Connection, lemma_id: int, correct: bool, *, answer: st
     streak = row["ladder_correct"] if before >= LOWEST_PRACTICE_STEP else 0
     if correct:
         streak += 1
-        if streak >= PROMOTE_AFTER and step < 5:
+        if streak >= PROMOTE_AFTER and step < MAX_STEP:
             step, streak = step + 1, 0
     else:
         step, streak = max(LOWEST_PRACTICE_STEP, step - 1), 0
@@ -286,7 +288,7 @@ def mc_item(conn: sqlite3.Connection, lemma_id: int, *, seed: int | None = None)
     w = word(conn, lemma_id)
     step = max(w["ladder_step"] or LOWEST_PRACTICE_STEP, LOWEST_PRACTICE_STEP)
     if step >= FSRS_FROM:
-        raise ValueError("steps 4-5 are FSRS cards")
+        raise ValueError("step 4 is an FSRS card")
     rng = random.Random(seed)
     col = gloss_column(conn)
     ctx = context(conn, lemma_id)
@@ -308,7 +310,7 @@ def mc_answer_for(conn: sqlite3.Connection, lemma_id: int, step: int) -> str:
 def answer_mc(conn: sqlite3.Connection, lemma_id: int, step: int, choice: str, *, at: datetime | None = None) -> dict:
     current = max(step_of(conn, lemma_id) or 0, LOWEST_PRACTICE_STEP)
     if current >= FSRS_FROM:
-        raise ValueError("this word is already at the typing steps")
+        raise ValueError("this word is already learned (FSRS card)")
     if step != current:
         step = current          # the word moved on in another tab: grade against where it is now
     answer = mc_answer_for(conn, lemma_id, step)
@@ -329,41 +331,32 @@ def practice_words(conn: sqlite3.Connection, limit: int = MC_PER_SESSION) -> lis
 
 
 def card_item(conn: sqlite3.Connection, card: dict, *, seed: int | None = None) -> dict:
-    """An FSRS card shown as a ladder item: 'check' (everyday MC), 'cloze' (step 4) or 'type' (step 5)."""
+    """An FSRS card shown as a multiple-choice item: 'check' (everyday word, first time) or 'recall'
+    (a learned word coming back). Nouns are always asked EN → DE, so the wrong-article distractor
+    tests der/die/das; other words alternate DE → EN and EN → DE between reviews."""
     col = gloss_column(conn)
     w = word(conn, card["lemma_id"])
+    rng = random.Random(seed)
     base = {"card_id": card["id"], "lemma_id": card["lemma_id"], "word": _public_word(w, col),
             "reps": card["reps"], "mode": card.get("mode")}
     if card.get("mode") == "check":
-        options, _ = options_en_de(conn, w, random.Random(seed))
+        options, _ = options_en_de(conn, w, rng)
         return base | {"kind": "check", "step": 3, "options": options, "sentence": None, "blanked": None}
     ctx = context(conn, card["lemma_id"])
-    step = w["ladder_step"] or 5
-    if step == FSRS_FROM:
-        if ctx["blank"]:
-            return base | {"kind": "cloze", "step": 4, "before": ctx["before"], "after": ctx["after"],
-                           "first_letter": ctx["blank"][0], "length": len(ctx["blank"]), "sentence": ctx["sentence"]}
-        return base | {"kind": "cloze", "step": 4, "before": None, "after": None, "sentence": ctx["sentence"],
-                       "first_letter": w["lemma"][0], "length": len(w["lemma"])}
-    return base | {"kind": "type", "step": 5, "sentence": ctx["sentence"], "blanked": blanked(ctx)}
+    direction = recall_direction(w, card["reps"])
+    options = options_de_en(conn, w, rng, col)[0] if direction == "de_en" else options_en_de(conn, w, rng)[0]
+    return base | {"kind": "recall", "step": MAX_STEP, "direction": direction, "options": options,
+                   "sentence": ctx["sentence"], "before": ctx["before"], "blank": ctx["blank"], "after": ctx["after"],
+                   "blanked": blanked(ctx), "correct_at_step": 0}
 
 
-def grade_typed(conn: sqlite3.Connection, lemma_id: int, answer: str, *, ascii_ok: bool = False):
-    """Step 4 is graded against the form in the sentence. Step 5 accepts the dictionary form (nouns
-    with article) and, because the card shows the sentence with a gap, also the exact form that fills
-    the gap (letzten for letzt, gefahren for fahren). Nouns always need their article at step 5."""
+def recall_direction(w: dict, reps: int) -> str:
+    return "en_de" if w["pos"] == "NOUN" or reps % 2 == 0 else "de_en"
+
+
+def recall_answer(conn: sqlite3.Connection, lemma_id: int, reps: int) -> str:
     w = word(conn, lemma_id)
-    ctx = context(conn, lemma_id)
-    if (w["ladder_step"] or 5) == FSRS_FROM and ctx["blank"]:
-        return check_answer(answer, lemma=ctx["blank"], pos="FORM", article=None, ascii_ok=ascii_ok)
-    full = check_answer(answer, lemma=w["lemma"], pos=w["pos"], article=w["article"], ascii_ok=ascii_ok)
-    if full.verdict == "exact" or w["pos"] == "NOUN" or not ctx["blank"]:
-        return full
-    in_sentence = check_answer(answer, lemma=ctx["blank"], pos="FORM", article=None, ascii_ok=ascii_ok)
-    if in_sentence.correct and (in_sentence.verdict == "exact" or not full.correct):
-        in_sentence.message = f"Richtig! Grundform: {w['lemma']}"
-        return in_sentence
-    return full
+    return gloss_of(w, gloss_column(conn)) if recall_direction(w, reps) == "de_en" else display(w)
 
 
 # ---- progress ---------------------------------------------------------------------------------
@@ -371,10 +364,10 @@ def grade_typed(conn: sqlite3.Connection, lemma_id: int, answer: str, *, ascii_o
 def ladder_overview(conn: sqlite3.Connection, limit: int = 200) -> dict:
     col = gloss_column(conn)
     rows = [dict(r) for r in conn.execute(
-        WORD_SELECT + """ WHERE k.ladder_step BETWEEN 1 AND 5
+        WORD_SELECT + f""" WHERE k.ladder_step BETWEEN 1 AND {MAX_STEP}
         ORDER BY k.ladder_step, k.ladder_since DESC, m.lemma LIMIT ?""", (limit,))]
-    counts = {s: 0 for s in range(1, 6)}
-    for s, n in conn.execute("SELECT ladder_step, COUNT(*) FROM known_word WHERE ladder_step BETWEEN 1 AND 5 "
+    counts = {s: 0 for s in range(1, MAX_STEP + 1)}
+    for s, n in conn.execute(f"SELECT ladder_step, COUNT(*) FROM known_word WHERE ladder_step BETWEEN 1 AND {MAX_STEP} "
                              "GROUP BY ladder_step"):
         counts[s] = n
     waiting = conn.execute("SELECT COUNT(*) FROM known_word WHERE ladder_step = 0").fetchone()[0]
@@ -388,14 +381,14 @@ def ladder_overview(conn: sqlite3.Connection, limit: int = 200) -> dict:
 def migrate_to_ladder(conn: sqlite3.Connection) -> dict:
     """Put every word that already has cards on the ladder without losing anything:
 
-      produce card in Review (typed right before)      → step 5, FSRS card kept
+      produce card in Review (typed right before)      → step 4, FSRS card kept
       produce card still learning / relearning          → step 3 (choices again until it sits), card kept
-      everyday word that passed its check              → step 5
+      everyday word that passed its check              → step 4
       everyday check not answered yet                  → stays a check
       only a recognise card                            → step 2 (1 good recognition counts toward it)
 
     Recognise cards and all review logs stay in the database; the queue simply no longer shows
-    recognise cards. Also switches the glosses to English and lowers the daily new-word cap to 5."""
+    recognise cards. Also switches the glosses to English and sets the daily new-word cap to at most 8."""
     moved = {s: 0 for s in range(2, 6)}
     words = conn.execute("SELECT DISTINCT lemma_id FROM card").fetchall()
     for (lid,) in words:
@@ -404,7 +397,7 @@ def migrate_to_ladder(conn: sqlite3.Connection) -> dict:
         if prod and prod["mode"] == "check" and prod["reps"] == 0:
             continue
         if prod and (prod["mode"] == "checked" or prod["state"] == State.Review.value):
-            step, streak = 5, 0
+            step, streak = MAX_STEP, 0
         elif prod:
             step, streak = 3, 0
         else:
@@ -426,5 +419,11 @@ def migrate_to_ladder(conn: sqlite3.Connection) -> dict:
         moved[step] += 1
     for (lid,) in conn.execute("SELECT lemma_id FROM known_word WHERE ladder_step >= 2 AND source_sentence IS NULL").fetchall():
         context(conn, lid)          # backfill sentences from texts already read
-    conn.execute("UPDATE settings SET gloss_language = 'en', daily_new_word_cap = MIN(daily_new_word_cap, 5) WHERE id = 1")
+    conn.execute("UPDATE settings SET gloss_language = 'en', daily_new_word_cap = MIN(daily_new_word_cap, 8) WHERE id = 1")
     return moved
+
+
+def collapse_typing_steps(conn: sqlite3.Connection) -> int:
+    """The ladder used to have two typing steps (4 cloze, 5 free typing). Both are now one
+    multiple-choice step 4; cards and review history stay. Idempotent, runs on every start."""
+    return conn.execute(f"UPDATE known_word SET ladder_step = {MAX_STEP} WHERE ladder_step > {MAX_STEP}").rowcount

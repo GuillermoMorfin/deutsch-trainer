@@ -1,4 +1,5 @@
-"""The vocabulary ladder end to end: introduction through texts, promotion/demotion, FSRS for steps 4-5."""
+"""The vocabulary ladder end to end: introduction through texts, promotion/demotion, FSRS for step 4.
+Everything is multiple choice: the learner wants the connection and the article, not perfect spelling."""
 
 import json
 import os
@@ -63,9 +64,9 @@ def test_new_words_enter_at_step_1_through_a_text_without_cards(conn, baum):
     assert srs.words_introduced_today(conn, T0) == 1
 
 
-def test_default_new_word_cap_is_five(conn):
-    assert conn.execute("SELECT daily_new_word_cap FROM settings").fetchone()[0] == 5
-    assert srs.new_word_room(conn) == 5
+def test_default_new_word_cap_is_eight(conn):
+    assert conn.execute("SELECT daily_new_word_cap FROM settings").fetchone()[0] == 8
+    assert srs.new_word_room(conn) == 8
 
 
 # ---- promotion / demotion -------------------------------------------------------------------------
@@ -98,34 +99,60 @@ def test_no_typing_before_steps_1_to_3_are_passed(conn, baum):
     assert [c["lemma_id"] for c in q] == [baum]
 
 
-def test_steps_4_and_5_are_scheduled_cards(conn, baum):
+def answer_for(conn, card_id):
+    c = dict(conn.execute(srs.CARD_SELECT + " WHERE c.id = ?", (card_id,)).fetchone())
+    return ladder.recall_answer(conn, c["lemma_id"], c["reps"])
+
+
+def test_learned_words_come_back_as_multiple_choice(conn, baum):
     climb(conn, baum, 4)
     t1 = T0 + timedelta(days=1, minutes=1)
     card = srs.queue(conn, at=t1)[0]
-    item = ladder.card_item(conn, card)
-    assert item["kind"] == "cloze" and item["first_letter"] == "B"
-    assert item["before"] == "Der " and item["after"] == " war sehr alt."
-    r = srs.review(conn, card["id"], answer="Baum", at=t1)     # the form in the sentence, no article needed
-    assert r["check"]["correct"] and r["ladder"]["step"] == 4 and r["ladder"]["correct_at_step"] == 1
-    t2 = t1 + timedelta(days=3)
-    srs.review(conn, card["id"], answer="Baum", at=t2)
-    assert step(conn, baum) == 5
-    item = ladder.card_item(conn, dict(conn.execute(srs.CARD_SELECT + " WHERE c.id = ?", (card["id"],)).fetchone()))
-    assert item["kind"] == "type" and item["blanked"] == "Der ____ war sehr alt."
-    r = srs.review(conn, card["id"], answer="Baum", at=t2 + timedelta(days=5))   # article missing at step 5
-    assert r["check"]["verdict"] == "missing_article"
-    assert r["ladder"]["step"] == 4 and r["ladder"]["demoted"]                     # back to the cloze, not to zero
+    item = ladder.card_item(conn, card, seed=1)
+    assert item["kind"] == "recall" and item["step"] == 4 and len(set(item["options"])) == 4
+    assert item["direction"] == "en_de" and "der Baum" in item["options"]             # nouns: article tested
+    assert sum(o.endswith(" Baum") for o in item["options"]) == 2                     # + one wrong article
+    assert item["blanked"] == "Der ____ war sehr alt."                                # answer not given away
+    r = srs.review(conn, card["id"], answer="der Baum", at=t1)
+    assert r["correct"] and r["ladder"]["step"] == 4 and r["interval_days"] >= 1
+    r = srs.review(conn, card["id"], answer="die Baum", at=t1 + timedelta(days=4))   # wrong article = wrong
+    assert not r["correct"] and r["answer"] == "der Baum"
+    assert step(conn, baum) == 3 and r["ladder"]["demoted"]                           # back to in-session choices
+    assert srs.queue(conn, at=t1 + timedelta(days=30)) == []                          # not scheduled meanwhile
+    climb(conn, baum, 2)
+    assert step(conn, baum) == 4 and srs.queue(conn, at=t1 + timedelta(days=30))       # learned again
 
 
-def test_word_becomes_known_at_step_5_once_stable(conn, baum):
+def test_other_words_alternate_directions(conn):
+    lid = lemma_id(conn, "zeichnen")
+    tid = add_text(conn, lid, words=("Ich", "zeichnen", "gern", "Bäume"))
+    srs.introduce_word(conn, lid, text_id=tid, at=T0)
+    climb(conn, lid, 4)
+    card = conn.execute("SELECT id FROM card WHERE lemma_id = ?", (lid,)).fetchone()[0]
+    dirs, t = [], T0 + timedelta(days=1)
+    for gap in (0, 3, 9):
+        t += timedelta(days=gap)
+        c = dict(conn.execute(srs.CARD_SELECT + " WHERE c.id = ?", (card,)).fetchone())
+        dirs.append(ladder.card_item(conn, c)["direction"])
+        srs.review(conn, card, answer=answer_for(conn, card), at=t)
+    assert dirs == ["en_de", "de_en", "en_de"]
+
+
+def test_word_becomes_known_at_step_4_once_stable(conn, baum):
     climb(conn, baum, 4)
     card = conn.execute("SELECT id FROM card WHERE lemma_id = ?", (baum,)).fetchone()[0]
     t = T0 + timedelta(days=1)
     for gap in (0, 3, 10, 30):
         t += timedelta(days=gap)
-        srs.review(conn, card, answer="der Baum" if step(conn, baum) == 5 else "Baum", at=t)
-    assert step(conn, baum) == 5
+        srs.review(conn, card, answer=answer_for(conn, card), at=t)
+    assert step(conn, baum) == 4
     assert conn.execute("SELECT state FROM known_word WHERE lemma_id = ?", (baum,)).fetchone()[0] == "known"
+
+
+def test_old_typing_step_5_becomes_step_4(conn, baum):
+    conn.execute("UPDATE known_word SET ladder_step = 5 WHERE lemma_id = ?", (baum,))
+    assert ladder.collapse_typing_steps(conn) == 1 and step(conn, baum) == 4
+    assert ladder.collapse_typing_steps(conn) == 0
 
 
 def test_reviewing_a1_word_never_demotes_it(conn):
@@ -166,40 +193,3 @@ def test_review_api_roundtrip(client):
     assert r["correct"] and r["next_item"]["kind"] == "mc"
     assert client.post(f"/api/ladder/{lid}/answer", json={"step": 2, "choice": "x"}).json()["correct"] is False
     assert client.get("/api/ladder").json()["counts"]["2"] == 1
-
-
-def test_step_5_accepts_the_form_that_fills_the_gap(conn):
-    lid = lemma_id(conn, "letzt")
-    tid = add_text(conn, lid, words=("Ich", "letzten", "Samstag", "gelaufen"))
-    srs.introduce_word(conn, lid, text_id=tid, at=T0)
-    conn.execute("UPDATE known_word SET ladder_step = 5 WHERE lemma_id = ?", (lid,))
-    ladder.ensure_card(conn, lid, T0)
-    card = conn.execute("SELECT id FROM card WHERE lemma_id = ?", (lid,)).fetchone()[0]
-    r = srs.review(conn, card, answer="letzten", at=T0 + timedelta(days=2))
-    assert r["check"]["correct"] and step(conn, lid) == 5
-    assert ladder.grade_typed(conn, lid, "letzt").correct            # dictionary form still fine
-
-
-def test_nouns_at_step_5_still_need_the_article(conn, baum):
-    conn.execute("UPDATE known_word SET ladder_step = 5 WHERE lemma_id = ?", (baum,))
-    assert ladder.grade_typed(conn, baum, "Baum").verdict == "missing_article"
-    assert ladder.grade_typed(conn, baum, "der Baum").correct
-
-
-def test_ich_hatte_es_richtig_undoes_a_wrong_mark(conn, baum):
-    climb(conn, baum, 4)
-    conn.execute("UPDATE known_word SET ladder_step = 5 WHERE lemma_id = ?", (baum,))
-    card = conn.execute("SELECT id FROM card WHERE lemma_id = ?", (baum,)).fetchone()[0]
-    t = T0 + timedelta(days=2)
-    before = dict(conn.execute("SELECT * FROM card WHERE id = ?", (card,)).fetchone())
-    r = srs.review(conn, card, answer="Bäume", at=t)
-    assert not r["check"]["correct"] and step(conn, baum) == 4
-    o = srs.override(conn, card, at=t)
-    assert o["overridden"] and step(conn, baum) == 5
-    assert conn.execute("SELECT ladder_correct FROM known_word WHERE lemma_id = ?", (baum,)).fetchone()[0] == 1
-    logs = conn.execute("SELECT rating FROM review_log WHERE card_id = ?", (card,)).fetchall()
-    assert [x[0] for x in logs] == [3]                                # the wrong rating is gone
-    after = conn.execute("SELECT reps, lapses FROM card WHERE id = ?", (card,)).fetchone()
-    assert after["reps"] == before["reps"] + 1 and after["lapses"] == before["lapses"]
-    with pytest.raises(ValueError):
-        srs.override(conn, card, at=t)                                # only right after a wrong mark

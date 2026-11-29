@@ -107,7 +107,7 @@ def test_session_and_progress_api(client):
     p = client.get("/api/progress").json()
     assert {"streak", "lessons", "top_errors", "activity", "done_today", "ready_for_next"} <= p.keys()
     r = client.post("/api/review/start", json={"limit": 5, "everyday": False}).json()
-    assert r["items"] == [] and r["new_today"] == 0 and r["new_room"] == 5
+    assert r["items"] == [] and r["new_today"] == 0 and r["new_room"] == 8
 
 
 def test_concurrent_requests_do_not_share_a_connection(client):
@@ -142,7 +142,7 @@ def test_session_minutes_setting_validated(client):
 
 def test_text_step_shows_todays_room_for_new_words(conn):
     text = next(s for s in session.plan(conn, "full")["steps"] if s["kind"] == "text")
-    assert text["new_words"] == 5
+    assert text["new_words"] == 8
 
 
 def test_review_start_never_introduces_bare_words(client):

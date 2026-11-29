@@ -12,6 +12,7 @@ from pathlib import Path
 from spacy.tokens import Doc, Token
 
 from . import srs
+from . import scenes
 from .glosses import refresh_cognates
 from .db import row_to_dict, transaction
 from .llm import Draft, GenerationError, Writer
@@ -40,41 +41,67 @@ MAX_EVERYDAY_PER_TEXT = 2
 TEXT_WORDS = (250, 450)        # reading texts: word count range (listening texts: see LISTEN_SYSTEM)
 
 
-def select_targets(conn: sqlite3.Connection, lesson_number: int, n: int = 6, seed: int | None = None, *,
-                   new_limit: int | None = None, kind: str = "read") -> list[dict]:
-    """3-6 target words. New words first (at most today's room, default 5 a day): this lesson's words
-    not on the ladder yet, plus up to 2 everyday words waiting for a text; least-read first (narrow
-    reading recycles them). The rest are words still climbing the ladder (steps 1-4), so every text
-    also repeats recent words. Listening texts only recycle words (no new ones) when they can."""
-    rng = random.Random(seed)
-    room = srs.new_word_room(conn) if new_limit is None else new_limit
+RECENT_TARGET_TEXTS = 3        # words that were targets in the last 3 texts sit the next text out
+PREVIEW_LESSONS = 2            # when the lesson's word list is used up, new words come from the next lessons
+
+
+def recent_targets(conn: sqlite3.Connection, n: int = RECENT_TARGET_TEXTS) -> set[int]:
+    return {i for (ids,) in conn.execute("SELECT target_lemma_ids FROM text ORDER BY id DESC LIMIT ?", (n,))
+            for i in json.loads(ids or "[]")}
+
+
+def _new_from_lesson(conn: sqlite3.Connection, number: int, rng: random.Random) -> list[dict]:
     pos = ",".join("?" * len(TARGET_POS))
     rows = [row_to_dict(r) for r in conn.execute(
         f"""SELECT m.*, COALESCE(k.times_seen_in_text, 0) AS seen FROM lemma m
             JOIN lesson l ON l.id = m.lesson_id AND l.number = ?
             LEFT JOIN known_word k ON k.lemma_id = m.id
             WHERE COALESCE(k.state, 'new') != 'known' AND COALESCE(k.ladder_step, 0) = 0 AND m.pos IN ({pos})
-            ORDER BY seen, m.id""", (lesson_number, *TARGET_POS)).fetchall()]
+            ORDER BY seen, m.id""", (number, *TARGET_POS)).fetchall()]
     if rows:
         least = min(r["seen"] for r in rows)
         rows = [r for r in rows if r["seen"] <= least + 1]
         rng.shuffle(rows)
+    return rows
+
+
+def select_targets(conn: sqlite3.Connection, lesson_number: int, n: int = 6, seed: int | None = None, *,
+                   new_limit: int | None = None, kind: str = "read") -> list[dict]:
+    """3-6 target words. New words first (at most today's room, default 8 a day): this lesson's words
+    not on the ladder yet, then (once the lesson's list is used up) words of the next lessons, plus up
+    to 2 everyday words waiting for a text. The rest are words still climbing the ladder (steps 1-3);
+    words that were targets of the last texts sit out, so the same words don't drive every story.
+    Listening texts only recycle words (no new ones) when they can."""
+    rng = random.Random(seed)
+    room = srs.new_word_room(conn) if new_limit is None else new_limit
+    pos = ",".join("?" * len(TARGET_POS))
+    rows = _new_from_lesson(conn, lesson_number, rng)
+    for later in range(lesson_number + 1, lesson_number + 1 + PREVIEW_LESSONS):
+        if len(rows) >= n:
+            break
+        rows += _new_from_lesson(conn, later, rng)
     waiting = [row_to_dict(r) for r in conn.execute(
         f"""SELECT m.*, k.times_seen_in_text AS seen FROM lemma m JOIN known_word k ON k.lemma_id = m.id
             WHERE k.ladder_step = 0 AND m.pos IN ({pos}) ORDER BY m.deck_order, m.id""", TARGET_POS).fetchall()]
     climbing = [row_to_dict(r) for r in conn.execute(
         f"""SELECT m.*, k.times_seen_in_text AS seen FROM lemma m JOIN known_word k ON k.lemma_id = m.id
             LEFT JOIN lesson l ON l.id = m.lesson_id
-            WHERE k.ladder_step BETWEEN 1 AND 4 AND m.pos IN ({pos}) AND (l.number IS NULL OR l.number <= ?)
-            ORDER BY k.ladder_step, k.times_seen_in_text, k.ladder_since DESC""", (*TARGET_POS, lesson_number)).fetchall()]
+            WHERE k.ladder_step BETWEEN 1 AND 3 AND m.pos IN ({pos})
+              AND (l.number IS NULL OR l.number <= ?)
+            ORDER BY k.ladder_step, k.times_seen_in_text, k.ladder_since DESC""",
+        (*TARGET_POS, lesson_number + PREVIEW_LESSONS)).fetchall()]
+    recent = recent_targets(conn)
+    rested = [w for w in climbing if w["id"] not in recent]
+    climbing = rested + [w for w in climbing if w["id"] in recent]   # recent ones only if nothing else is left
 
     if kind == "listen":
-        picks = climbing[:n] or (rows + waiting)[:n]
-        return picks
+        pool = rested[:max(n * 3, 6)]
+        rng.shuffle(pool)
+        return pool[:n] or climbing[:n] or (rows + waiting)[:n]
     k_new = min(room, n)
     everyday = waiting[:min(MAX_EVERYDAY_PER_TEXT, k_new)]
     new = everyday + rows[:k_new - len(everyday)]
-    if len(new) < k_new:                         # lesson list used up: more everyday words
+    if len(new) < k_new:                         # lesson lists used up: more everyday words
         new += [w for w in waiting if w not in new][:k_new - len(new)]
     want = n if new else max(MIN_TARGETS, min(4, n))
     targets = new + climbing[:max(0, want - len(new))]
@@ -125,12 +152,13 @@ allowed conjunctions. Prefer short main clauses.
 2 times (e.g. several weil-sentences in a lesson about weil). This is what the lesson is about.
 5. Length: 250-450 words (aim for about 330), 5-7 short paragraphs separated by a blank line.
 
-Content: an everyday story about the learner's life in Berlin, written so it is interesting to read: a small \
-problem, a plan, a conversation. Use the PERSONAL CONTEXT and keep recurring characters consistent with \
-earlier texts in the series (narrow reading: same theme, same people, new situation). Dialogue in quotation \
-marks is welcome. Write natural German a native speaker would accept, never a word list in disguise.
-The narrator is "ich" (the learner). Do not invent facts about the learner's past, hometown, family or \
-job beyond the PERSONAL CONTEXT; invent freely for the other characters."""
+Content: follow the SCENE given in the prompt (text type, setting, side character) and connect it to the \
+lesson THEME. Make it interesting to read: a small problem, a plan, a surprise, a conversation. Marco may \
+appear, but the story must not repeat the situation, objects or plot of the RECENT TEXTS listed in the prompt. \
+The target words are woven into the story; they are not its topic, so never build the story around one \
+target word. Write natural German a native speaker would accept, never a word list in disguise.
+Unless the scene says otherwise, the narrator is "ich" (the learner). Do not invent facts about the learner's \
+past, hometown, family or job beyond the PERSONAL CONTEXT; invent freely for the other characters."""
 
 LISTEN_SYSTEM = """You write short German LISTENING texts for one adult learner at level A2.1 (Momente A2.1). \
 The learner will only HEAR the text (read by text-to-speech), up to two times, and then answer questions.
@@ -141,14 +169,14 @@ Listening is harder than reading, so stay very close to well-known words.
 2. Grammar: use ONLY the ALLOWED GRAMMAR, never the FORBIDDEN list. Short, clear sentences.
 3. Every TARGET WORD appears at least 3 times.
 4. Use the lesson's TARGET GRAMMAR naturally at least 2 times.
-5. Format: choose ONE everyday listening situation that fits the theme: a dialogue between two people, a \
-voicemail, a short announcement, or a phone call. For a dialogue or phone call write one turn per line as \
-"Name: text" (two speakers, e.g. Marco and the learner's friend Lena; never the narrator's own name), \
-with a blank line between turns. 120-180 words.
+5. Format: follow the SCENE given in the prompt (text type, setting, side character) and connect it to the \
+lesson THEME. When people talk, write one turn per line as "Name: text" with a blank line between turns \
+(never the learner's own name as a speaker label). 120-180 words. Do not repeat the situation, objects or \
+plot of the RECENT TEXTS listed in the prompt.
 6. Include concrete details a listener can catch and be asked about: times, days, places, numbers, who \
 does what, a plan or a problem. Natural spoken German, a little repetition is fine.
 
-Use the PERSONAL CONTEXT (Berlin, running, cycling, ESMT) and recurring characters where it fits."""
+Use the PERSONAL CONTEXT (Berlin, running, cycling, ESMT) where it fits."""
 
 LISTEN_QUESTION_ASK = ("Write 5 listening-comprehension questions about this text: 2 true_false, 2 multiple_choice "
                        "(3 options), 1 short_answer that can be answered in one short German sentence. Ask about "
@@ -180,14 +208,36 @@ def grammar_lists(conn: sqlite3.Connection) -> tuple[list[str], list[str]]:
     return allowed, forbidden
 
 
-def build_prompt(conn: sqlite3.Connection, lesson: dict, targets: list[dict], review: list[dict]) -> str:
+def stable_context(conn: sqlite3.Connection) -> str:
+    """The big, slow-changing part of every text prompt: personal context, grammar lists and known
+    words. It goes into the system prompt, which Claude Code caches, so repairs reuse it cheaply."""
     allowed, forbidden = grammar_lists(conn)
-    previous = conn.execute(
-        "SELECT title, summary FROM text WHERE lesson_id = ? ORDER BY id DESC LIMIT 4", (lesson["id"],)).fetchall()
-    series = "\n".join(f"- {r['title']}: {r['summary']}" for r in reversed(previous)) or "- (first text of the series)"
+    known = known_word_list(conn)
+    return f"""PERSONAL CONTEXT:
+{personal_context()}
+
+ALLOWED GRAMMAR:
+{chr(10).join("- " + a for a in allowed)}
+
+FORBIDDEN GRAMMAR:
+{chr(10).join("- " + f for f in forbidden)}
+
+KNOWN WORDS ({len(known)}):
+{", ".join(known)}"""
+
+
+def build_prompt(conn: sqlite3.Connection, lesson: dict, targets: list[dict], review: list[dict],
+                 scene: dict | None = None) -> str:
+    """The per-text part of the prompt (the stable lists are in `stable_context`)."""
+    titles = scenes.recent_titles(conn)
     target_grammar = target_grammar_points(conn, lesson)
+    scene_txt = (f"text type: {scene['format']}\nsetting: {scene['setting']}\n"
+                 f"side character (introduce them): {scene['character']}") if scene else "(free choice)"
     return f"""THEME (Lektion {lesson['number']}): {lesson['theme']} · word field: {lesson['word_field']}
 Useful phrases from the lesson (use 1-2 if they fit): {"; ".join(lesson['redemittel'])}
+
+SCENE:
+{scene_txt}
 
 TARGET GRAMMAR of this lesson (use each at least 2 times):
 {chr(10).join(f"- {g['name']}: {g['rule']} Example: {g['example']}" for g in target_grammar)}
@@ -198,20 +248,8 @@ TARGET WORDS (each at least 3 times):
 REVIEW WORDS (include several if natural):
 {", ".join(fmt_word(w) for w in review) or "(none)"}
 
-EARLIER TEXTS IN THIS SERIES:
-{series}
-
-PERSONAL CONTEXT:
-{personal_context()}
-
-ALLOWED GRAMMAR:
-{chr(10).join("- " + a for a in allowed)}
-
-FORBIDDEN GRAMMAR:
-{chr(10).join("- " + f for f in forbidden)}
-
-KNOWN WORDS ({len(known := known_word_list(conn))}):
-{", ".join(known)}"""
+RECENT TEXTS (do NOT reuse their situations, objects or plots):
+{"; ".join(titles) or "(none yet)"}"""
 
 
 def target_grammar_points(conn: sqlite3.Connection, lesson: dict) -> list[dict]:
@@ -345,7 +383,9 @@ def generate_text(conn: sqlite3.Connection, writer: Writer, *, lesson_number: in
     if not targets:
         raise GenerationError(f"Lektion {lesson_number}: alle Wörter sind schon bekannt.")
     target_ids = {t["id"] for t in targets}
-    base = build_prompt(conn, lesson, targets, review_words(conn))
+    scene = scenes.pick_scene(conn, kind, seed)
+    system = f"{system}\n\n{stable_context(conn)}"
+    base = build_prompt(conn, lesson, targets, review_words(conn), scene)
     if listen:
         base = "This is a LISTENING text (see the format rules).\n\n" + base
 
@@ -367,7 +407,7 @@ def generate_text(conn: sqlite3.Connection, writer: Writer, *, lesson_number: in
     # if one point is missing; the report records it.
     used = grammar_presence(doc)
     report_extra = {"target_grammar": {g["code"]: g["code"] in used for g in wanted},
-                    "words": word_count(draft.body)}
+                    "words": word_count(draft.body), "scene": scene, "attempts": attempts}
 
     if report.grammar or report.coverage < ACCEPT_COVERAGE or any(c < 2 for c in report.target_counts.values()) \
             or bad_length(draft):

@@ -93,10 +93,10 @@ def test_migration_puts_existing_cards_on_the_ladder(conn):
     assert tuple(s[rec_only]) == (2, 0)
     assert tuple(s[rec_one_good]) == (2, 1)             # one good recognition counts toward step 2
     assert s[learning][0] == 3                          # couldn't type it yet: choices again
-    assert s[solid][0] == 5
+    assert s[solid][0] == 4
     assert conn.execute("SELECT COUNT(*) FROM review_log").fetchone()[0] == logs_before   # history kept
     assert conn.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 6                    # no card deleted
-    assert conn.execute("SELECT gloss_language, daily_new_word_cap FROM settings").fetchone()[:] == ("en", 5)
+    assert conn.execute("SELECT gloss_language, daily_new_word_cap FROM settings").fetchone()[:] == ("en", 8)
 
 
 def test_old_database_is_migrated_once_on_startup(tmp_path):
@@ -170,7 +170,7 @@ def test_two_consecutive_session_days_use_different_formats(conn):
     assert practice.formats_for_day(conn, "2026-11-23") == d1        # fixed for the day
 
 
-@pytest.mark.parametrize("kind", ["match", "listen", "gender", "plural", "perfekt"])
+@pytest.mark.parametrize("kind", ["match", "gender", "plural", "perfekt"])
 def test_practice_formats_build_from_met_words(conn, kind):
     g = practice.build(conn, kind, seed=3)
     assert g and g["kind"] == kind
@@ -183,10 +183,8 @@ def test_practice_formats_build_from_met_words(conn, kind):
         assert len(g["rounds"]) == practice.PLURAL_ROUNDS
     if kind == "gender":
         assert all(n["article"] in ("der", "die", "das") for n in g["nouns"])
-    if kind in ("listen", "plural", "perfekt"):
+    if kind in ("plural", "perfekt"):
         assert all(r["answer"] in r["options"] and len(set(r["options"])) == 4 for r in g["rounds"])
-    if kind == "listen":   # you hear German and must know the meaning, not just match the sound
-        assert all(r["say"] not in r["options"] for r in g["rounds"])
     if kind == "perfekt":
         r = g["rounds"][0]
         aux, p2 = r["answer"].split()
@@ -202,9 +200,20 @@ def test_wrong_plurals_are_plausible(lemma, plural, absent):
     assert len(wrong) >= 3 and plural not in wrong and not (absent & set(wrong))
 
 
-def test_old_odd_one_out_days_are_replaced(conn):
-    conn.execute("INSERT INTO practice_day (day, formats) VALUES ('2026-11-26', '[\"odd\", \"match\"]')")
-    assert "odd" not in practice.formats_for_day(conn, "2026-11-26")
+@pytest.mark.parametrize("dropped", ["odd", "listen"])
+def test_dropped_formats_are_replaced_on_stored_days(conn, dropped):
+    conn.execute("INSERT INTO practice_day (day, formats) VALUES ('2026-11-26', ?)", (f'["{dropped}", "match"]',))
+    assert dropped not in practice.formats_for_day(conn, "2026-11-26")
+
+
+def test_no_listening_word_game(conn):
+    assert "listen" not in practice.FORMATS
+
+
+def test_every_day_has_a_favourite_game(conn):
+    days = [practice.formats_for_day(conn, f"2026-12-{d:02d}") for d in range(1, 15)]
+    assert all(set(d) & set(practice.FAVOURITES) for d in days)
+    assert all(set(a) != set(b) for a, b in zip(days, days[1:]))
 
 
 def test_cloze_needs_yesterdays_text(conn):

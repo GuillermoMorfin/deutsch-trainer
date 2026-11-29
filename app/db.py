@@ -51,7 +51,7 @@ MIGRATIONS = [
     ("known_word", "source_sentence", "TEXT"),
     ("known_word", "source_text_id", "INTEGER"),
     ("lemma", "cognate", "INTEGER NOT NULL DEFAULT 0"),               # English cognate (Haus/house)
-    ("review_log", "prev_json", "TEXT"),        # card + ladder state before this review (for "Ich hatte es richtig")
+    ("review_log", "prev_json", "TEXT"),        # legacy: state before a typed review (typing is gone)
 ]
 
 
@@ -90,6 +90,8 @@ def init_schema(conn: sqlite3.Connection) -> None:
     if before_ladder:   # one-time: move existing cards onto the ladder, switch glosses to English
         from .ladder import migrate_to_ladder
         migrate_to_ladder(conn)
+    from .ladder import collapse_typing_steps
+    collapse_typing_steps(conn)     # steps 4 + 5 (typing) became one multiple-choice step 4
     conn.commit()
 
 

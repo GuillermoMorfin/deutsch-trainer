@@ -3,7 +3,7 @@ import re
 
 import pytest
 
-from app import generator, srs
+from app import generator, ladder, srs
 from app.db import connect
 from app.llm import Draft, GenerationError, Gloss, Question
 from app.seed import seed_all
@@ -42,9 +42,11 @@ class FakeWriter:
     def __init__(self, bad_drafts: int = 1, always_bad: bool = False):
         self.bad_drafts, self.always_bad = bad_drafts, always_bad
         self.prompts: list[str] = []
+        self.systems: list[str] = []
 
     def write(self, system, prompt):
         self.prompts.append(prompt)
+        self.systems.append(system)
         body = good_body(prompt)
         if self.always_bad or len(self.prompts) <= self.bad_drafts:
             body += " Das ist der Mann, der Quatsch macht."
@@ -77,7 +79,8 @@ def test_repair_loop_fixes_unknown_words_and_blocked_grammar(conn):
     assert t["title"] == "Ein Tag mit Marco" and t["summary"]
     tokens = json.loads(t["annotations"])
     targets = set(json.loads(t["target_lemma_ids"]))
-    assert len(targets) == 5                     # at most 5 new words a day; nothing to repeat yet
+    assert len(targets) == 6                     # 6 new words (cap 8 a day); nothing to repeat yet
+    assert json.loads(t["report_json"])["scene"]["setting"]
     assert sum(1 for tok in tokens if tok.get("target")) >= 15
     assert 250 <= json.loads(t["report_json"])["words"] <= 450
     assert json.loads(t["report_json"])["target_grammar"] == {
@@ -100,13 +103,15 @@ def test_missing_target_grammar_triggers_a_repair(conn):
 
 
 def test_prompt_contains_lists_and_personal_context(conn):
-    w = FakeWriter(bad_drafts=0)
+    w = FakeWriter(bad_drafts=1)
     generator.generate_text(conn, w, seed=2)
-    p = w.prompts[0]
-    assert "KNOWN WORDS" in p and "das Fahrrad" in p
-    assert "FORBIDDEN GRAMMAR" in p and "Relative clauses" in p
-    assert "ESMT" in p and "Marco" in p
-    assert "Lektion 1" in p
+    p, system = w.prompts[0], w.systems[0]
+    # the big stable lists sit in the (cached) system prompt, the per-text part in the prompt
+    assert "KNOWN WORDS" in system and "das Fahrrad" in system and "KNOWN WORDS" not in p
+    assert "FORBIDDEN GRAMMAR" in system and "Relative clauses" in system
+    assert "ESMT" in system and "Marco" in system
+    assert "Lektion 1" in p and "SCENE:" in p
+    assert w.systems[1] == system                     # repairs reuse the identical system prompt (cache hit)
 
 
 def test_questions_with_blocked_grammar_are_retried_then_dropped(conn):
@@ -140,15 +145,15 @@ def test_second_text_in_series_sees_the_first(conn):
     w = FakeWriter(bad_drafts=0)
     generator.generate_text(conn, w, seed=4)
     generator.generate_text(conn, w, seed=5)
-    assert "Ein Tag mit Marco: Marco spends a day in Berlin." in w.prompts[-1]
+    assert "RECENT TEXTS (do NOT reuse" in w.prompts[-1] and "Ein Tag mit Marco" in w.prompts[-1].split("RECENT TEXTS")[1]
 
 
 def test_finish_reading_puts_targets_into_srs_with_sentence(conn):
     result = generator.generate_text(conn, FakeWriter(bad_drafts=0), seed=6)
     out = generator.finish_reading(conn, result.text_id, seconds=60)
-    assert out["introduced"] == 5 and out["wpm"] > 0
+    assert out["introduced"] == 6 and out["wpm"] > 0
     words = conn.execute("SELECT * FROM known_word WHERE source_text_id = ?", (result.text_id,)).fetchall()
-    assert len(words) == 5 and all(w["ladder_step"] == 1 for w in words)
+    assert len(words) == 6 and all(w["ladder_step"] == 1 for w in words)
     assert all(w["source_sentence"].startswith("Das ist") or "möchte" in w["source_sentence"] for w in words)
     assert conn.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 0      # no bare cards: the ladder starts
     # reading again doesn't introduce them twice
@@ -174,7 +179,7 @@ def test_api_flow_with_fake_writer(client):
         assert str(tid) in {str(k) for k in text["lemmas"]}
         q = text["questions"][0]
         assert client.post(f"/api/questions/{q['id']}/check", json={"answer": "Richtig"}).json()["correct"]
-        assert client.post(f"/api/texts/{r['text_id']}/finish", json={"seconds": 40}).json()["introduced"] == 5
+        assert client.post(f"/api/texts/{r['text_id']}/finish", json={"seconds": 40}).json()["introduced"] == 6
         assert len(client.get("/api/texts", params={"lesson": 1}).json()) == 1
     finally:
         app.dependency_overrides.clear()
@@ -249,6 +254,7 @@ def test_texts_must_be_250_to_450_words(conn):
 
 
 def test_new_words_per_day_and_recycled_targets(conn):
+    conn.execute("UPDATE settings SET daily_new_word_cap = 5")
     first = generator.select_targets(conn, 1, n=6, seed=1)
     assert len(first) == 5
     for t in first:
@@ -257,3 +263,49 @@ def test_new_words_per_day_and_recycled_targets(conn):
     assert 3 <= len(again) <= 4 and {t["id"] for t in again} <= {t["id"] for t in first}
     listen = generator.select_targets(conn, 1, n=2, kind="listen")
     assert {t["id"] for t in listen} <= {t["id"] for t in first}
+
+
+def test_default_cap_gives_a_text_six_new_words(conn):
+    assert len(generator.select_targets(conn, 1, n=6, seed=1)) == 6
+    assert srs.new_word_room(conn) == 8
+
+
+def _text_with_targets(conn, ids):
+    lesson = conn.execute("SELECT id FROM lesson WHERE number = 1").fetchone()[0]
+    conn.execute("INSERT INTO text (lesson_id, title, body, target_lemma_ids) VALUES (?, 'T', 'x', ?)",
+                 (lesson, json.dumps(sorted(ids))))
+
+
+def test_words_from_recent_texts_sit_the_next_texts_out(conn):
+    """The learner saw 'Baum' and 'nächst' drive four texts in a row: recent targets now rest."""
+    ids = [r[0] for r in conn.execute(
+        "SELECT m.id FROM lemma m JOIN lesson l ON l.id = m.lesson_id WHERE l.number = 1 AND m.pos = 'NOUN' LIMIT 8")]
+    for lid in ids:
+        srs.introduce_word(conn, lid)
+    _text_with_targets(conn, ids[:2])
+    conn.execute("UPDATE settings SET daily_new_word_cap = 0")
+    picked = {t["id"] for t in generator.select_targets(conn, 1, n=4, seed=3)}
+    assert picked and not picked & set(ids[:2])
+    listen = {t["id"] for t in generator.select_targets(conn, 1, n=2, seed=3, kind="listen")}
+    assert listen and not listen & set(ids[:2])
+
+
+def test_new_words_come_from_the_next_lesson_once_the_list_is_used_up(conn):
+    for (lid,) in conn.execute("""SELECT m.id FROM lemma m JOIN lesson l ON l.id = m.lesson_id
+                                  WHERE l.number = 1""").fetchall():
+        srs.introduce_word(conn, lid)
+    conn.execute("UPDATE known_word SET ladder_since = '2026-01-01 00:00:00'")      # not today: room is full
+    new = [t for t in generator.select_targets(conn, 1, n=6, seed=1) if not ladder.step_of(conn, t["id"])]
+    lessons = {conn.execute("SELECT l.number FROM lemma m JOIN lesson l ON l.id = m.lesson_id WHERE m.id = ?",
+                            (t["id"],)).fetchone()[0] for t in new}
+    assert len(new) == 6 and lessons == {2}
+
+
+def test_consecutive_texts_get_different_scenes(conn):
+    w = FakeWriter(bad_drafts=0)
+    a = generator.generate_text(conn, w, seed=4)
+    b = generator.generate_text(conn, w, seed=4, kind="listen")
+    sa, sb = (json.loads(conn.execute("SELECT report_json FROM text WHERE id = ?", (r.text_id,)).fetchone()[0])["scene"]
+              for r in (a, b))
+    assert sa["setting"] != sb["setting"] and sa["character"] != sb["character"]
+    assert sa["setting"] in w.prompts[0] and sb["format"] in w.prompts[-1]

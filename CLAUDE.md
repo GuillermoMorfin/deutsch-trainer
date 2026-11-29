@@ -20,16 +20,17 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
 ## Layout
 - `app/main.py` FastAPI routes; `app/db.py` sqlite helpers; `app/seed.py` idempotent seeding.
 - Vocabulary ladder (`app/ladder.py`, state in `known_word.ladder_step/ladder_correct`): new words enter ONLY
-  through reader texts (`srs.introduce_word` → step 1; no bare new cards; default cap 5/day). Steps: 2 MC DE→EN,
-  3 MC EN→DE (a wrong-article variant is always a distractor), 4 cloze from the source sentence + first letter,
-  5 typed EN→DE with article. 2 correct → up; a miss → down one step, never below 2. Steps 2-3 repeat in-session;
-  steps 4-5 are one FSRS card (`card.direction = 'produce'`). Known = step 5 + stability ≥ 7 days. Old
-  'recognise' cards are kept but never scheduled; `migrate_to_ladder` ran once on existing DBs.
-- `app/srs.py` FSRS (py-fsrs 6) for steps 4-5 + everyday checks. A1 words are never demoted. Times in DB are UTC.
-- `app/practice.py`: rotating formats (match, listen = hear word → pick meaning, gender, plural, perfekt, cloze on
-  yesterday's text), 2-3 per day, never the same set as the previous day (`practice_day`). They don't move ladder
-  steps. Every format must need real German knowledge (the learner rejected 'odd one out' by lesson theme and
-  sound-to-spelling matching); distractors must be plausible learner errors, not nonsense.
+  through reader texts (`srs.introduce_word` → step 1; no bare new cards; default cap 8/day). All multiple choice,
+  no typing (the learner wants the connection + the article, not spelling): 2 MC DE→EN, 3 MC EN→DE (a
+  wrong-article variant is always a distractor), 4 learned = one FSRS card (`card.direction = 'produce'`) asked as
+  MC (`card_item` kind 'recall': nouns always EN→DE, other words alternate). 2 correct → up; a miss → down one
+  step, never below 2 (a miss at 4 → back to in-session step 3). No FSRS same-day learning steps. Known = step 4 +
+  stability ≥ 7 days. Old typing step 5 is collapsed to 4 on every start (`collapse_typing_steps`).
+- `app/srs.py` FSRS (py-fsrs 6) for step 4 + everyday checks. A1 words are never demoted. Times in DB are UTC.
+- `app/practice.py`: rotating formats (match, gender, plural, perfekt, cloze on yesterday's text), 2-3 per day,
+  never the same set as the previous day (`practice_day`), always ≥ 1 favourite (match/gender/plural). They don't
+  move ladder steps. Every format must need real German knowledge (the learner rejected 'odd one out' by lesson
+  theme and both single-word listening games); distractors must be plausible learner errors, not nonsense.
 - Glosses are English (`settings.gloss_language`, default 'en'; `gloss_es` kept, optional). Spanish only as an
   optional bridge in grammar notes/feedback. `app/glosses.py`: cognate flag (`lemma.cognate`), missing-gloss fill.
 - `app/answers.py` typed-answer checker: article required, umlaut mistakes never forgiven, small stem typos → Hard.
@@ -57,7 +58,13 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
   right → known, due in 90 days; wrong → ladder step 0 (waits for a text, up to 2 per text as targets).
   The learner asked not to be drilled on words they already know.
 - Reading texts: 250-450 words (`generator.TEXT_WORDS`, enforced by the repair loop), 3-6 targets: new words
-  first (within the daily cap), then words still climbing.
+  first (within the daily cap; when the lesson's list is used up, words of the next 2 lessons), then words still
+  climbing. Targets of the last 3 texts sit out (the learner got 4 texts in a row about the same tree).
+- Variety: `app/scenes.py` picks text type + setting + side character in code (no tokens), never one used by the
+  last 6 texts; stored in `report_json.scene`. Prompts list recent titles as "do not reuse".
+- Token budget: the stable part of text prompts (personal context, grammar lists, known words) is in the system
+  prompt (`generator.stable_context`) so repairs hit Claude Code's prompt cache; questions + glosses use haiku;
+  every CLI call is logged to `data/llm_usage.jsonl`. Don't cut creativity for tokens: texts/speaking stay sonnet.
 - `app/speaking.py` (Sprechen): a plan for talking with the partner, no microphone or grading. A new plan every
   day per lesson (`speaking_set`): the seed (`app/seed/speaking.json`) first, then Claude Code writes one (new
   situation, lesson grammar, 2 recycled questions, verified lines, earlier sets passed in so nothing repeats);

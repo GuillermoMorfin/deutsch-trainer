@@ -230,7 +230,7 @@ def _card_items(db, limit: int) -> list[dict]:
 @app.post("/api/review/start")
 def review_start(body: ReviewStart, db: sqlite3.Connection = Depends(get_db)):
     """Today's vocabulary: words at ladder steps 1-3 (multiple choice, repeated in the session) and
-    the scheduled cards (everyday checks, cloze at step 4, typing at step 5). New words never start
+    the scheduled cards (everyday checks, learned words at step 4), all multiple choice. New words never start
     here: they come from reader texts."""
     n_mc = body.practice_words if body.practice_words is not None else min(ladder.MC_PER_SESSION, max(3, body.limit // 4))
     with transaction(db):
@@ -256,16 +256,6 @@ def review_queue(limit: int = Query(srs.MAX_REVIEWS_PER_SESSION, ge=1, le=100),
     with transaction(db):
         items = _card_items(db, limit)
     return {"items": items, "due_count": srs.due_count(db)}
-
-
-@app.post("/api/review/{card_id}/override")
-def review_override(card_id: int, db: sqlite3.Connection = Depends(get_db)):
-    """'Ich hatte es richtig': the last typed answer on this card counts as right after all."""
-    try:
-        with transaction(db):
-            return srs.override(db, card_id)
-    except ValueError as e:
-        raise HTTPException(409, str(e))
 
 
 class LadderAnswer(BaseModel):

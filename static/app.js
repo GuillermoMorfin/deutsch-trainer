@@ -185,35 +185,21 @@ function formsHTML(c) {
   return bits.join(" · ");
 }
 
-// letter-level diff: what you typed vs. the right spelling (red = extra/wrong, green = missing)
-function charDiffHTML(given, expected) {
-  const a = [...given], b = [...expected], n = a.length, m = b.length;
-  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
-    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  let i = 0, j = 0, out = "";
-  while (i < n || j < m) {
-    if (i < n && j < m && a[i] === b[j]) { out += esc(a[i]); i++; j++; }
-    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { out += `<ins>${esc(b[j])}</ins>`; j++; }
-    else { out += `<del>${esc(a[i])}</del>`; i++; }
-  }
-  return out;
-}
-
 const POS_HINT = { NOUN: "Nomen · mit Artikel", VERB: "Verb · Infinitiv", ADJ: "Adjektiv", ADV: "Adverb",
   PHRASE: "Ausdruck", CONJ: "Konjunktion", PRON: "Pronomen", ADP: "Präposition", DET: "Artikel/Begleiter", INTJ: "Ausruf" };
 
-// ---- vocabulary: the 5-step ladder + rotating practice formats -------------------------------
-// Steps: 1 met in a text · 2 choose the meaning (DE → EN) · 3 choose the German (EN → DE)
-//        · 4 type it with the first letter in the sentence · 5 type it freely. 2 right = up, a miss = down one.
+// ---- vocabulary: the 4-step ladder + rotating practice formats -------------------------------
+// Steps: 1 met in a text · 2 choose the meaning (DE → EN) · 3 choose the German with its article (EN → DE)
+//        · 4 learned: comes back at growing intervals (FSRS), still multiple choice. 2 right = up, a miss = down one.
 
 let glossLang = "en";
 const gl = (w) => (glossLang === "es" ? (w.gloss_es || w.gloss_en) : (w.gloss_en || w.gloss_es)) || "";
 const cog = (w) => (w && w.cognate ? `<span class="cognate" title="Ähnlich wie im Englischen">cognate</span>` : "");
-const STEP_LABEL = { 1: "im Text gesehen", 2: "Bedeutung wählen", 3: "Deutsch wählen", 4: "mit Hilfe schreiben", 5: "frei schreiben" };
+const STEP_LABEL = { 1: "im Text gesehen", 2: "Bedeutung wählen", 3: "Deutsch + Artikel wählen", 4: "gelernt · Wiederholung" };
+const LADDER_STEPS = [1, 2, 3, 4];
 
 function ladderDots(step, correctAtStep = 0) {
-  return `<span class="ladder" role="img" aria-label="Stufe ${step} von 5">${[1, 2, 3, 4, 5].map((s) =>
+  return `<span class="ladder" role="img" aria-label="Stufe ${step} von 4">${LADDER_STEPS.map((s) =>
     `<i class="${s < step ? "done" : s === step ? `now${correctAtStep ? " half" : ""}` : ""}"></i>`).join("")}</span>`;
 }
 
@@ -240,7 +226,7 @@ async function viewReview(opts = {}) {
         <h1>Gut gemacht!</h1>
         <p>${done} Antworten${done ? ` · ${Math.round((correct / done) * 100)} % richtig` : ""}${promoted ? ` · ${promoted}× eine Stufe höher` : ""}.</p>
         ${checksKnown + checksNew ? `<p class="small">Alltagswörter: ${checksKnown} kanntest du schon, ${checksNew} kommen in einem der nächsten Texte vor.</p>` : ""}
-        <p class="small muted">${done ? "Wörter auf Stufe 4 und 5 plant FSRS für dich." :
+        <p class="small muted">${done ? "Gelernte Wörter kommen in immer größeren Abständen wieder." :
           `Gerade ist nichts fällig. Neue Wörter bringt dir der nächste <a href="#/read">Text</a> (heute noch ${start.new_room}).`}</p>
         ${doneButton(opts)}
       </div>`;
@@ -260,8 +246,7 @@ async function viewReview(opts = {}) {
       }
     }
     const it = queue.shift();
-    if (it.kind === "mc" || it.kind === "check") return showChoice(it);
-    return showTyping(it);
+    return showChoice(it);
   };
 
   const header = (it) => `
@@ -277,12 +262,12 @@ async function viewReview(opts = {}) {
 
   const ladderNote = (l) => !l ? "" : l.promoted ? `<div class="small step-note up">↑ Stufe ${l.step}: ${STEP_LABEL[l.step]}</div>`
     : l.demoted ? `<div class="small step-note down">↓ Zurück auf Stufe ${l.step}: ${STEP_LABEL[l.step]}. Kein Problem, das festigt es.</div>`
-    : l.correct_at_step ? `<div class="small step-note">Noch 1× richtig, dann Stufe ${Math.min(5, l.step + 1)}.</div>` : "";
+    : l.correct_at_step && l.step < 4 ? `<div class="small step-note">Noch 1× richtig, dann Stufe ${l.step + 1}.</div>` : "";
 
-  // steps 2-3 (and everyday checks): four options
+  // every item is four options: steps 2-3, learned words coming back (recall) and everyday checks
   function showChoice(it) {
     const w = it.word;
-    const deToEn = it.kind === "mc" && it.step === 2;
+    const deToEn = (it.kind === "mc" && it.step === 2) || (it.kind === "recall" && it.direction === "de_en");
     $app.innerHTML = `${header(it)}
       <div class="flash choice">
         ${deToEn
@@ -302,12 +287,12 @@ async function viewReview(opts = {}) {
       answered = true;
       keyHandler = null;
       $app.querySelectorAll(".opt").forEach((x) => (x.disabled = true));
-      const r = it.kind === "check"
+      const r = it.card_id
         ? await api(`/review/${it.card_id}`, { method: "POST", body: { answer: b.dataset.a } })
         : await api(`/ladder/${it.lemma_id}/answer`, { method: "POST", body: { step: it.step, choice: b.dataset.a } });
       done += 1;
       if (r.correct) correct += 1;
-      if (r.promoted) promoted += 1;
+      if ((r.ladder || r).promoted) promoted += 1;
       if (r.check_result === "known") checksKnown += 1;
       if (r.check_result === "learn") checksNew += 1;
       b.classList.add(r.correct ? "right" : "wrong");
@@ -319,7 +304,7 @@ async function viewReview(opts = {}) {
         ${it.kind === "check" ? (r.check_result === "known"
           ? `<div class="small check-note">Kennst du! Kommt erst in ca. 3 Monaten wieder.</div>`
           : `<div class="small check-note">Neu für dich: es kommt bald in einem Text vor, dann übst du es hier.</div>`) : ""}
-        ${ladderNote(r)}
+        ${ladderNote(r.ladder || (it.card_id ? null : r))}
         <div class="small muted">${nounHTML(w)} = ${esc(w.gloss)} ${cog(w)}</div>
         <button class="btn" id="go">Weiter</button>`;
       if (r.next_item) queue.splice(Math.min(3, queue.length), 0, r.next_item);   // steps 2-3 repeat in the session
@@ -333,88 +318,6 @@ async function viewReview(opts = {}) {
     };
     $app.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => pick(b)));
     keyHandler = (e) => { const b = $app.querySelectorAll(".opt")[+e.key - 1]; if (b) pick(b); };
-  }
-
-  // steps 4-5: typing (FSRS cards)
-  function showTyping(it) {
-    const w = it.word, t0 = performance.now();
-    const cloze = it.kind === "cloze";
-    const inSentence = cloze && it.before != null;
-    $app.innerHTML = `${header(it)}
-      <div class="flash">
-        ${inSentence
-          ? `<p class="flash-sentence big-sentence">${sentenceHTML(it, { gap: true, letter: it.first_letter })}</p>
-             <p class="small muted">${esc(w.gloss)} · beginnt mit „${esc(it.first_letter)}“, die Form aus dem Satz</p>`
-          : `<div class="flash-gloss big">${esc(w.gloss)}</div>
-             <p class="small muted">${POS_HINT[w.pos] || ""}${cloze ? ` · beginnt mit „${esc(it.first_letter)}“` : ""}</p>
-             ${it.blanked ? `<p class="flash-sentence">${sentenceHTML({ blanked: it.blanked })}</p>` : ""}`}
-        <form class="produce" autocomplete="off">
-          <input id="answer" type="text" lang="de" autocapitalize="off" autocorrect="off" spellcheck="false"
-            enterkeyhint="done" placeholder="${!inSentence && w.pos === "NOUN" ? "der / die / das …" : "auf Deutsch…"}" aria-label="Antwort">
-          <div class="umlauts">${["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"].map((u) =>
-            `<button type="button" class="uml" data-ch="${u}">${u}</button>`).join("")}</div>
-          <button class="btn" type="submit">Prüfen</button>
-        </form>
-        <div class="feedback" hidden></div>
-      </div>`;
-    const $in = $app.querySelector("#answer");
-    $in.focus();
-    $app.querySelectorAll(".uml").forEach((b) => b.addEventListener("click", () => {
-      const s = $in.selectionStart ?? $in.value.length, e = $in.selectionEnd ?? s;
-      $in.value = $in.value.slice(0, s) + b.dataset.ch + $in.value.slice(e);
-      $in.focus(); $in.setSelectionRange(s + 1, s + 1);
-    }));
-    let answered = false, moved = false, busy = false;
-    keyHandler = null;
-    $app.querySelector(".produce").addEventListener("submit", async (ev) => {
-      ev.preventDefault();
-      if (answered) { if (!moved) { moved = true; next(); } return; }
-      if (busy) return;
-      busy = true;
-      const r = await api(`/review/${it.card_id}`, { method: "POST", body: { answer: $in.value, duration_ms: Math.round(performance.now() - t0) } });
-      answered = true;
-      done += 1;
-      const ok = r.check.correct;
-      if (ok) correct += 1;
-      if (r.ladder?.promoted) promoted += 1;
-      $in.readOnly = true;
-      $in.classList.add(ok ? (r.check.verdict === "typo" ? "is-typo" : "is-ok") : "is-bad");
-      const fb = $app.querySelector(".feedback");
-      fb.hidden = false;
-      fb.className = `feedback ${ok ? "ok" : "bad"}`;
-      const verdictLine = { exact: "✓ Richtig!", typo: "✓ Richtig, mit kleinem Tippfehler", missing_article: "✗ Artikel fehlt",
-        wrong_article: "✗ Falscher Artikel", umlaut: "✗ Achte auf den Umlaut" }[r.check.verdict] || "✗ Leider falsch";
-      const showLetters = ["typo", "umlaut"].includes(r.check.verdict) || (r.check.verdict === "wrong_article" && r.check.given.trim());
-      fb.innerHTML = `<strong>${verdictLine}</strong>
-        ${showLetters ? `<div class="typo-diff" aria-label="Unterschied">${r.check.verdict === "wrong_article"
-          ? `<del>${esc(r.check.given.trim().split(/\s+/)[0])}</del> <ins>${esc(w.article)}</ins> ${esc(w.lemma)}`
-          : charDiffHTML(r.check.given.trim(), r.check.expected)}</div>` : ""}
-        ${!ok && !showLetters ? `<div>Richtig: <b>${esc(r.check.expected)}</b></div>` : ""}
-        <div class="flash-word small-word">${nounHTML(w)} ${cog(w)}</div>
-        ${formsHTML(w) ? `<div class="small muted">${formsHTML(w)}</div>` : ""}
-        ${it.sentence ? `<p class="flash-sentence small">${esc(it.sentence)}</p>` : ""}
-        <div class="ladder-line">${ladderNote(r.ladder)}</div>
-        ${ok ? (r.check.message && r.check.message.startsWith("Richtig! Grundform") ? `<div class="small muted">${esc(r.check.message.replace("Richtig! ", ""))}</div>` : "")
-          : `<button type="button" class="btn secondary small-btn" id="override">Ich hatte es richtig</button>`}`;
-      $app.querySelector("#override")?.addEventListener("click", async (e) => {
-        e.target.disabled = true;
-        try {
-          const o = await api(`/review/${it.card_id}/override`, { method: "POST" });
-          correct += 1;
-          if (o.ladder?.promoted) promoted += 1;
-          fb.className = "feedback ok";
-          fb.querySelector("strong").textContent = "✓ Als richtig gewertet";
-          fb.querySelector(".ladder-line").innerHTML = ladderNote(o.ladder);
-          $in.classList.remove("is-bad"); $in.classList.add("is-ok");
-          e.target.remove();
-        } catch (err) { e.target.disabled = false; toast("Das ging nicht: " + err.message); }
-        $app.querySelector(".produce .btn").focus();
-      });
-      $app.querySelector(".umlauts").hidden = true;
-      const btn = $app.querySelector(".produce .btn");
-      btn.textContent = "Weiter";
-      btn.focus();
-    });
   }
 
   next().catch((e) => { $app.innerHTML = `<p class="empty">Fehler: ${esc(e.message)}</p>`; });
@@ -458,7 +361,7 @@ function playGame(g, onDone) {
     if (total && correct / total >= 0.8) celebrate();
   };
   const head = (sub) => `<p class="eyebrow">${esc(g.title)}${sub ? ` · ${sub}` : ""}</p>`;
-  return ({ match: gameMatch, listen: gameListen, gender: gameGender, plural: gamePlural, perfekt: gamePerfekt, cloze: gameCloze }[g.kind])(g, head, doneCard);
+  return ({ match: gameMatch, gender: gameGender, plural: gamePlural, perfekt: gamePerfekt, cloze: gameCloze }[g.kind])(g, head, doneCard);
 }
 
 function matchBoard(g, head, doneCard) {
@@ -553,15 +456,6 @@ function choiceRounds(g, head, doneCard, { render, sub, after }) {
     keyHandler = (e) => { const b = $app.querySelectorAll(".opt")[+e.key - 1]; if (b) pick(b); };
   };
   show();
-}
-
-function gameListen(g, head, doneCard) {
-  choiceRounds(g, head, doneCard, {
-    render: () => `<div class="flash"><button class="btn secondary listen-btn" id="play">${icon("headphones")} Nochmal hören</button>
-      <p class="small muted">Was bedeutet das Wort, das du hörst?</p></div>`,
-    sub: (r) => { speak(r.say); $app.querySelector("#play").addEventListener("click", () => speak(r.say)); },
-    after: (r) => `<div class="small">Du hast gehört: <b>${esc(r.word)}</b></div>`,
-  });
 }
 
 function gamePlural(g, head, doneCard) {
@@ -1682,9 +1576,9 @@ async function viewProgress() {
     <div class="card"><h3>Aktivität · 14 Tage</h3>${activityChart(p.activity)}
       <p class="small muted">${p.review_accuracy_7d != null ? `Karten richtig (7 Tage): ${pct(p.review_accuracy_7d)} · ` : ""}${p.texts_read} ${p.texts_read === 1 ? "Text" : "Texte"} gelesen · ${p.writings} ${p.writings === 1 ? "Text" : "Texte"} geschrieben</p></div>
     <div class="card ladder-card"><h3>Wortleiter</h3>
-      <p class="small muted">Jedes neue Wort steigt 5 Stufen hoch: 2× richtig = eine Stufe höher, ein Fehler = eine Stufe zurück.
+      <p class="small muted">Jedes neue Wort steigt 4 Stufen hoch, alles mit Auswahl: 2× richtig = eine Stufe höher, ein Fehler = eine Stufe zurück. Auf Stufe 4 kommt es in wachsenden Abständen wieder.
         ${lad.waiting ? `${lad.waiting} Alltagswörter warten auf einen Text.` : ""}</p>
-      <div class="ladder-bars">${[1, 2, 3, 4, 5].map((st) => `<div class="ladder-bar">
+      <div class="ladder-bars">${LADDER_STEPS.map((st) => `<div class="ladder-bar">
         <span class="lb-num">${st}</span><span class="lb-label">${esc(STEP_LABEL[st])}</span>
         <span class="progress"><i style="width:${pct(ladTotal ? lad.counts[st] / ladTotal : 0)}"></i></span>
         <b>${lad.counts[st]}</b></div>`).join("")}</div>

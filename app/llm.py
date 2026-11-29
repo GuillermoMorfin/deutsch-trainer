@@ -20,6 +20,9 @@ from pydantic import BaseModel, Field
 WRITER = os.environ.get("TRAINER_WRITER", "claude-code")
 CC_GEN_MODEL = os.environ.get("TRAINER_CC_GEN_MODEL", "sonnet")
 CC_GLOSS_MODEL = os.environ.get("TRAINER_CC_GLOSS_MODEL", "haiku")
+# comprehension questions are short and checked by the verifier: the small model is enough
+CC_QUESTION_MODEL = os.environ.get("TRAINER_CC_QUESTION_MODEL", "haiku")
+USAGE_LOG = Path(__file__).resolve().parent.parent / "data" / "llm_usage.jsonl"
 CC_TIMEOUT = int(os.environ.get("TRAINER_CC_TIMEOUT", "300"))
 
 GEN_MODEL = os.environ.get("TRAINER_GEN_MODEL", "claude-sonnet-5-5")      # texts, repairs, questions
@@ -227,6 +230,7 @@ class ClaudeCodeWriter:
             if "login" in msg.lower() or "auth" in msg.lower():
                 raise LLMUnavailable(f"Claude Code ist nicht angemeldet: {msg}")
             raise GenerationError(f"Claude Code Fehler: {msg or 'keine Ausgabe'}")
+        log_usage(model, schema.get("title", "?"), out.get("usage") or {})
         if out.get("is_error") or out.get("structured_output") is None:
             raise GenerationError(f"Claude Code: {str(out.get('result') or out.get('subtype'))[:300]}")
         return out["structured_output"]
@@ -235,7 +239,7 @@ class ClaudeCodeWriter:
         return Draft.model_validate(self._run(prompt, Draft.model_json_schema(), model=CC_GEN_MODEL, system=system))
 
     def questions(self, system: str, prompt: str) -> list[Question]:
-        data = self._run(prompt, QuestionSet.model_json_schema(), model=CC_GEN_MODEL, system=system)
+        data = self._run(prompt, QuestionSet.model_json_schema(), model=CC_QUESTION_MODEL, system=system)
         return QuestionSet.model_validate(data).questions
 
     def drills(self, system: str, prompt: str) -> list[DrillItemModel]:
@@ -257,6 +261,21 @@ class ClaudeCodeWriter:
             return GlossSet.model_validate(data).items
         except GenerationError:
             return []  # glosses are a nice-to-have; the text is still usable
+
+
+def log_usage(model: str, kind: str, usage: dict) -> None:
+    """One line per Claude Code call (tokens in/out, cache), to see what the app actually spends."""
+    try:
+        import time
+        USAGE_LOG.parent.mkdir(exist_ok=True)
+        with USAGE_LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "model": model, "kind": kind,
+                                "in": usage.get("input_tokens", 0),
+                                "cache_write": usage.get("cache_creation_input_tokens", 0),
+                                "cache_read": usage.get("cache_read_input_tokens", 0),
+                                "out": usage.get("output_tokens", 0)}) + "\n")
+    except OSError:
+        pass
 
 
 def default_writer() -> Writer:
