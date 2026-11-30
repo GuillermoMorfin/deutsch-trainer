@@ -144,9 +144,10 @@ def tidy_quotes(before: str, after: str) -> tuple[str, str]:
     """A sentence cut out of a dialogue can start or end with a lone quote mark: drop unbalanced ones."""
     def count(x: str) -> int:
         return sum(x.count(q) for q in QUOTES)
-    while count(before + after) % 2 and after.rstrip()[-1:] in QUOTES:
+    # [-1:] of an empty string is "", and "" is `in` every string: check the character exists
+    while count(before + after) % 2 and (last := after.rstrip()[-1:]) and last in QUOTES:
         after = after.rstrip()[:-1]
-    while count(before + after) % 2 and before.lstrip()[:1] in QUOTES:
+    while count(before + after) % 2 and (first := before.lstrip()[:1]) and first in QUOTES:
         before = before.lstrip()[1:].lstrip()
     if count(after) >= 2 and after.rstrip()[-2:] in {'""', "“\"", "\"“", "““", "””"}:
         after = after.rstrip()[:-2]

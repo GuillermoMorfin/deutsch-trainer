@@ -310,7 +310,7 @@ async function viewReview(opts = {}) {
       if (r.next_item) queue.splice(Math.min(3, queue.length), 0, r.next_item);   // steps 2-3 repeat in the session
       const go = $app.querySelector("#go");
       let moved = false;
-      const advance = () => { if (!moved) { moved = true; next(); } };
+      const advance = () => { if (!moved) { moved = true; next().catch(showError); } };
       go.addEventListener("click", advance);
       go.focus();
       keyHandler = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advance(); } };
@@ -320,7 +320,11 @@ async function viewReview(opts = {}) {
     keyHandler = (e) => { const b = $app.querySelectorAll(".opt")[+e.key - 1]; if (b) pick(b); };
   }
 
-  next().catch((e) => { $app.innerHTML = `<p class="empty">Fehler: ${esc(e.message)}</p>`; });
+  const showError = (e) => {
+    $app.innerHTML = `<div class="card"><p>Da ist etwas schiefgelaufen: ${esc(e.message)}</p>
+      <p class="small muted">Deine Antworten sind gespeichert.</p><a class="btn" href="#/">Zur Übersicht</a></div>`;
+  };
+  next().catch(showError);
 }
 
 async function runPractice(onDone) {

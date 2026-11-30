@@ -225,3 +225,12 @@ def test_practice_api(client):
     assert 2 <= len(today["formats"]) <= 3 and today["games"]
     assert client.post("/api/practice/result", json={"kind": today["formats"][0], "correct": 5, "total": 6}).status_code == 200
     assert client.get("/api/progress").json()["done_today"]["review"]
+
+
+@pytest.mark.parametrize("before, after", [
+    ("Sie sagt: „Ich ", "."),          # odd quotes, nothing to strip at the end (froze the session)
+    ("", '"'), ('"', ""), ("Er ruft „", ""),
+])
+def test_tidy_quotes_always_terminates(before, after):
+    b, a = ladder.tidy_quotes(before, after)
+    assert isinstance(b, str) and isinstance(a, str)
