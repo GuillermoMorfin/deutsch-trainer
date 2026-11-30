@@ -751,6 +751,14 @@ async function viewSettings() {
       </div>
       <button class="btn" id="save">Speichern</button>
     </div>
+    <div class="card">
+      <div class="field">
+        <label for="appearance">Erscheinungsbild</label>
+        <select id="appearance">${[["auto", "Automatisch (wie das System)"], ["light", "Hell"], ["dark", "Dunkel"]].map(([v, l]) =>
+          `<option value="${v}" ${v === (prefs.get("appearance") || "auto") ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <span class="small muted">Gilt sofort, auf diesem Gerät.</span>
+      </div>
+    </div>
     <div class="card" id="voice-card">
       <h3>Vorlese-Stimme</h3>
       <div class="field"><label for="voice">Stimme</label><select id="voice"></select></div>
@@ -774,6 +782,9 @@ async function viewSettings() {
     $voice.innerHTML = (piper ? `<optgroup label="Natürliche Stimmen">${piper}</optgroup>` : "")
       + (browser ? `<optgroup label="Browser-Stimmen">${browser}</optgroup>` : "")
       || `<option>Keine deutsche Stimme gefunden</option>`;
+  });
+  $app.querySelector("#appearance").addEventListener("change", (e) => {
+    prefs.set("appearance", e.target.value); window.applyAppearance?.();
   });
   $voice.addEventListener("change", () => { prefs.set(TTS_VOICE_KEY, $voice.value); });
   $app.querySelector("#tts-rate").addEventListener("change", (e) => prefs.set(TTS_RATE_KEY, e.target.value));

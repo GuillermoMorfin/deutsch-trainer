@@ -15,7 +15,9 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
   training, cycling, partner and friends; recurring character Marco.
 - UI: cream/amber tokens in `static/styles.css` plus the 'warm & modern' layer in `static/theme.css`
   (rings, icons via `icon()`, flip cards, skeletons, confetti; respects reduced motion). Lora + DM Sans,
-  `color-scheme: only light`, mobile first, vanilla JS (no build step). No greeting on the home screen.
+  mobile first. Dark mode: `static/dark.css` overrides tokens under `[data-theme="dark"]`; the choice
+  (Automatisch/Hell/Dunkel, localStorage 'appearance') is applied by an inline script in index.html before paint.
+  New hard-coded colours need a dark override there. Mobile first, vanilla JS (no build step). No greeting on the home screen.
 
 ## Layout
 - `app/main.py` FastAPI routes; `app/db.py` sqlite helpers; `app/seed.py` idempotent seeding.

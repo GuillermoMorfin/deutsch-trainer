@@ -1,6 +1,6 @@
-/* Deutsch-Trainer design tokens: warm cream + amber, Lora for reading, DM Sans for UI. Light only. */
+/* Deutsch-Trainer design tokens: warm cream + amber, Lora for reading, DM Sans for UI. Dark overrides: dark.css. */
 :root {
-  color-scheme: only light;
+  color-scheme: light;
 
   --cream-50: #fffbf3;
   --cream-100: #fbf4e6;

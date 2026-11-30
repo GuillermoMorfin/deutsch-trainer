@@ -1,0 +1,68 @@
+/* Dark appearance: same warm identity (espresso surfaces, amber accent), chosen in Einstellungen.
+   index.html sets <html data-theme="dark"> before first paint (choice 'dark', or 'auto' + dark system). */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --cream-25: #2a231c;
+  --cream-50: #2a231c;
+  --cream-100: #221c16;
+  --cream-200: #362c22;
+  --cream-300: #4a3e31;
+  --amber-600: #e9a23b;
+  --amber-700: #f2b85e;
+  --ink-900: #f3e9da;
+  --ink-700: #d9cab5;
+  --ink-500: #a8977f;
+  --ink-300: #75664f;
+
+  --der: #86b6ee;  --der-bg: #1c2a3b;
+  --die: #dd9bd3;  --die-bg: #372137;
+  --das: #72c99b;  --das-bg: #19301f;
+  --ok: #72c99b;   --ok-bg: #19301f;
+  --bad: #f08a7c;  --bad-bg: #3d211c;
+
+  --bg: #17130f;
+  --surface: #221c16;
+  --border: #3a3128;
+  --hairline: #2e271f;
+  --shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 6px 20px -6px rgba(0, 0, 0, .5);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, .35), 0 14px 30px -10px rgba(0, 0, 0, .6);
+}
+
+[data-theme="dark"] body {
+  background: radial-gradient(1200px 500px at 50% -200px, #2a2017 0%, rgba(42, 32, 23, 0) 70%), var(--bg);
+}
+
+/* surfaces that were hard-coded cream */
+[data-theme="dark"] .card.hero { background: linear-gradient(160deg, #33261a 0%, #3f2d18 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, var(--shadow); }
+[data-theme="dark"] .flip .face.back,
+[data-theme="dark"] .lesson-row.active { background: linear-gradient(160deg, #2a2119, #33271a); }
+[data-theme="dark"] .tile .tile-ico { background: linear-gradient(160deg, #3a2c1b, #47331b); }
+[data-theme="dark"] .nav,
+[data-theme="dark"] .session-bar { background: rgba(28, 23, 18, .92); }
+[data-theme="dark"] .skel { background: linear-gradient(90deg, #241e17 0%, #2f271e 40%, #241e17 80%); background-size: 300% 100%; }
+[data-theme="dark"] .step-chip { background: rgba(255, 255, 255, .04); border-color: var(--border); }
+[data-theme="dark"] .produce input,
+[data-theme="dark"] .order-line .chip-btn,
+[data-theme="dark"] .ladder i.now { background: var(--surface); }
+[data-theme="dark"] .ladder i.now.half { background: linear-gradient(90deg, var(--amber-500) 50%, var(--surface) 50%); }
+
+/* amber tints: selections, highlights, active pills */
+[data-theme="dark"] .btn.secondary:hover { background: #33281c; }
+[data-theme="dark"] .nav a.on svg,
+[data-theme="dark"] .lesson-row.active .title::after { background: #4a3720; }
+[data-theme="dark"] .match-btn.sel,
+[data-theme="dark"] .gender-chip.sel,
+[data-theme="dark"] .gender-box.over { background: #45331d; }
+[data-theme="dark"] .case-table mark,
+[data-theme="dark"] .flash-sentence mark { background: #5a4220; color: var(--ink-900); }
+[data-theme="dark"] .ring .track,
+[data-theme="dark"] .lesson-row.locked .ring .track { stroke: #3a3128; }
+
+/* dark text on bright amber fills (ink-900 is light in dark mode) */
+[data-theme="dark"] .chip.amber,
+[data-theme="dark"] .tok.on,
+[data-theme="dark"] .chip-row .chip.on { color: #2b2118; }
+[data-theme="dark"] .lesson-row.done .num { background: var(--amber-700); color: #2b2118; }

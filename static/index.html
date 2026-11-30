@@ -3,8 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="only light">
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f8f1e4">
+  <script>
+    // Appearance (Einstellungen): 'light', 'dark' or 'auto' (follow the system). Runs before first paint.
+    (function () {
+      var m = window.matchMedia("(prefers-color-scheme: dark)");
+      function apply() {
+        var c = "auto"; try { c = localStorage.getItem("appearance") || "auto"; } catch (e) {}
+        var dark = c === "dark" || (c === "auto" && m.matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#17130f" : "#f8f1e4";
+      }
+      window.applyAppearance = apply;
+      m.addEventListener("change", apply);
+      apply();
+    })();
+  </script>
   <title>Deutsch-Trainer</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
@@ -14,6 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
   <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/dark.css">
 </head>
 <body>
   <div id="session-bar" class="session-bar" hidden></div>
