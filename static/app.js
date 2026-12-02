@@ -368,41 +368,69 @@ function playGame(g, onDone) {
   return ({ match: gameMatch, gender: gameGender, plural: gamePlural, perfekt: gamePerfekt, cloze: gameCloze }[g.kind])(g, head, doneCard);
 }
 
-function matchBoard(g, head, doneCard) {
-  const left = shuffle(g.pairs), right = shuffle(g.pairs);
-  let sel = null, matched = 0, mistakes = 0, timeLeft = g.seconds, over = false;
-  $app.innerHTML = `${head("Tippe Deutsch und Englisch nacheinander an")}
-    <div class="match-top"><span class="timer" id="t">${timeLeft}s</span><span class="small muted" id="m">0 / ${g.pairs.length}</span></div>
-    <div class="match-grid">
-      <div>${left.map((p) => `<button class="match-btn" data-id="${p.id}" data-side="de">${esc(p.de)}</button>`).join("")}</div>
-      <div>${right.map((p) => `<button class="match-btn" data-id="${p.id}" data-side="en">${esc(p.en)}</button>`).join("")}</div>
-    </div>`;
-  const end = (won) => {
-    if (over) return; over = true; clearInterval(timer);
-    doneCard(won ? "Alle Paare!" : "Zeit um!", `${matched} von ${g.pairs.length} Paaren · ${g.seconds - timeLeft} s · ${mistakes} Fehlgriffe`,
-      Math.max(0, matched - mistakes / 2), g.pairs.length);
+// Match is survival: boards of 10 pairs; the first gets 60 s, each next one 5 s less. The run ends when time
+// runs out on a board or at the 2nd wrong pair (mistakes count over the whole run). Best run kept per device.
+function gameMatch(g, head, doneCard) {
+  const size = g.board || 10, lives = g.lives || 2;
+  let pool = shuffle(g.pairs), board = 0, matchedAll = 0, mistakes = 0;
+  const best = +(prefs.get("match-best") || 0);
+  const nextPairs = () => {
+    if (pool.length < size) pool = pool.concat(shuffle(g.pairs.filter((p) => !pool.includes(p))));
+    return pool.splice(0, size);
   };
-  const timer = setInterval(() => {
-    if (!document.body.contains($app.querySelector("#t"))) return clearInterval(timer);
-    timeLeft -= 1; $app.querySelector("#t").textContent = `${timeLeft}s`;
-    if (timeLeft <= 0) end(false);
-  }, 1000);
-  $app.querySelectorAll(".match-btn").forEach((b) => b.addEventListener("click", () => {
-    if (b.classList.contains("done")) return;
-    if (!sel || sel.dataset.side === b.dataset.side) {
-      sel?.classList.remove("sel"); sel = b; b.classList.add("sel"); return;
-    }
-    if (sel.dataset.id === b.dataset.id) {
-      [sel, b].forEach((x) => { x.classList.remove("sel"); x.classList.add("done"); x.disabled = true; });
-      matched += 1; $app.querySelector("#m").textContent = `${matched} / ${g.pairs.length}`;
-      sel = null;
-      if (matched === g.pairs.length) setTimeout(() => end(true), 300);
-    } else {
-      mistakes += 1;
-      [sel, b].forEach((x) => { x.classList.add("shake"); setTimeout(() => x.classList.remove("shake", "sel"), 400); });
-      sel = null;
-    }
-  }));
+  const finish = (why) => {
+    const record = matchedAll > best;
+    if (record) prefs.set("match-best", matchedAll);
+    doneCard(record ? "Neuer Rekord!" : why,
+      `${record ? `${why} · ` : ""}${matchedAll} Paare · ${board - 1} ${board === 2 ? "Runde" : "Runden"} geschafft${record ? "" : best ? ` · Rekord: ${best} Paare` : ""}`,
+      matchedAll, Math.min(100, Math.max(matchedAll + 1, board * size)));
+  };
+  const play = () => {
+    board += 1;
+    const seconds = Math.max(g.min_seconds || 15, (g.seconds || 60) - (board - 1) * (g.step || 5));
+    const pairs = nextPairs(), left = shuffle(pairs), right = shuffle(pairs);
+    let sel = null, matched = 0, timeLeft = seconds, over = false;
+    const hearts = () => "♥".repeat(lives - mistakes) + "♡".repeat(mistakes);
+    $app.innerHTML = `${head(`Runde ${board} · ${seconds} s`)}
+      <div class="match-top"><span class="timer" id="t">${timeLeft}s</span>
+        <span class="small muted"><span id="m">${matchedAll}</span> Paare · <span class="lives" id="h" title="Fehler erlaubt">${hearts()}</span></span></div>
+      <div class="match-grid">
+        <div>${left.map((p) => `<button class="match-btn" data-id="${p.id}" data-side="de">${esc(p.de)}</button>`).join("")}</div>
+        <div>${right.map((p) => `<button class="match-btn" data-id="${p.id}" data-side="en">${esc(p.en)}</button>`).join("")}</div>
+      </div>`;
+    const stop = () => { over = true; clearInterval(timer); };
+    const timer = setInterval(() => {
+      if (!document.body.contains($app.querySelector("#t"))) return clearInterval(timer);
+      timeLeft -= 1; $app.querySelector("#t").textContent = `${timeLeft}s`;
+      if (timeLeft <= 0 && !over) { stop(); finish("Zeit um!"); }
+    }, 1000);
+    $app.querySelectorAll(".match-btn").forEach((b) => b.addEventListener("click", () => {
+      if (over || b.classList.contains("done")) return;
+      if (!sel || sel.dataset.side === b.dataset.side) {
+        sel?.classList.remove("sel"); sel = b; b.classList.add("sel"); return;
+      }
+      if (sel.dataset.id === b.dataset.id) {
+        [sel, b].forEach((x) => { x.classList.remove("sel"); x.classList.add("done"); x.disabled = true; });
+        matched += 1; matchedAll += 1; $app.querySelector("#m").textContent = matchedAll;
+        sel = null;
+        if (matched === pairs.length) {
+          stop();
+          const nextSec = Math.max(g.min_seconds || 15, seconds - (g.step || 5));
+          $app.querySelector(".match-top").insertAdjacentHTML("afterend",
+            `<p class="feedback ok small">✓ Runde ${board} geschafft! Nächste Runde: ${nextSec} s</p>`);
+          setTimeout(play, 1300);
+        }
+      } else {
+        mistakes += 1;
+        $app.querySelector("#h").textContent = hearts();
+        const a = sel;
+        [a, b].forEach((x) => { x.classList.add("shake"); setTimeout(() => x.classList.remove("shake", "sel"), 400); });
+        sel = null;
+        if (mistakes >= lives) { stop(); setTimeout(() => finish(`${lives} Fehler`), 500); }
+      }
+    }));
+  };
+  play();
 }
 
 // Longer games come in batches (one screen each); the score is added up over all batches.
@@ -415,12 +443,6 @@ function inBatches(batches, playOne, head, doneCard, summary) {
     playOne(batches[n], sub, (title, line, c, t, x = 0) => { correct += c; total += t; extra += x; next(); });
   };
   next();
-}
-
-function gameMatch(g, head, doneCard) {
-  const boards = g.boards || [g.pairs];
-  inBatches(boards.map((pairs) => ({ ...g, pairs })), (b, h, done) => matchBoard(b, h, (t, l, c, tot) => done(t, l, c, tot)),
-    head, doneCard, (c, t) => [c >= t ? "Alle Paare!" : "Geschafft!", `${Math.round(c)} von ${t} Paaren richtig`, c, t]);
 }
 
 function gameGender(g, head, doneCard) {

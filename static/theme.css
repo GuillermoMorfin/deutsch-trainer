@@ -282,6 +282,8 @@ a.card:hover, a.lesson-row:hover, a.tile:hover { transform: translateY(-2px); bo
 .match-btn { min-height: 48px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface);
   font: 1rem var(--font-read); padding: 8px 10px; cursor: pointer; text-align: center; }
 .match-btn.sel { border-color: var(--amber-500); background: #fdf0d6; }
+.match-grid .match-btn { min-height: 44px; padding: 6px 8px; }
+.lives { color: var(--bad); letter-spacing: 2px; }
 .match-btn.done { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); opacity: .7; }
 
 /* practice: der/die/das sorting */

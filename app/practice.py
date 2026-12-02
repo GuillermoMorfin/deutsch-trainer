@@ -70,7 +70,9 @@ def _take(words: list[dict], n: int, rng: random.Random, *, prefer: int = 0) -> 
     return out
 
 
-MATCH_ROUNDS, MATCH_PAIRS = 2, 6     # two boards of 6 pairs (12 words), 60 s each
+# Match is survival: boards of 10 pairs, 60 s for the first, 5 s less each board, until time runs out or the
+# 2nd mistake. The pool is big enough for a long run; the front end reshuffles it if the learner gets through it all.
+MATCH_PAIRS, MATCH_POOL, MATCH_START, MATCH_STEP, MATCH_MIN, MATCH_LIVES = 10, 120, 60, 5, 15, 2
 GENDER_NOUNS = 14                    # sorted in two batches of 7
 PLURAL_ROUNDS = 10
 
@@ -78,19 +80,18 @@ PLURAL_ROUNDS = 10
 def build_match(conn, rng, col):
     words = [w for w in met_words(conn) if gloss_of(w, col)]
     pick, seen = [], set()
-    for w in _take(words, 40, rng, prefer=6):        # distinct English meanings, or two cards would match
+    for w in _take(words, len(words), rng, prefer=MATCH_PAIRS):   # weakest first, then random
         g = gloss_of(w, col).lower()
-        if g not in seen:
+        if g not in seen:                    # distinct English meanings, or two cards would match
             pick.append(w)
             seen.add(g)
-        if len(pick) == MATCH_ROUNDS * MATCH_PAIRS:
+        if len(pick) == MATCH_POOL:
             break
     if len(pick) < MATCH_PAIRS:
         return None
-    n = len(pick) // MATCH_PAIRS * MATCH_PAIRS
-    pairs = [{"id": w["id"], "de": display(w), "en": gloss_of(w, col)} for w in pick[:n]]
-    return {"seconds": 60, "pairs": pairs,
-            "boards": [pairs[i:i + MATCH_PAIRS] for i in range(0, n, MATCH_PAIRS)]}
+    return {"pairs": [{"id": w["id"], "de": display(w), "en": gloss_of(w, col)} for w in pick],
+            "board": MATCH_PAIRS, "seconds": MATCH_START, "step": MATCH_STEP, "min_seconds": MATCH_MIN,
+            "lives": MATCH_LIVES}
 
 
 def build_gender(conn, rng, col):
