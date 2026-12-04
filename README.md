@@ -4,27 +4,34 @@ My own app for learning German. I'm at A2.1 and working through the *Momente A2.
 gives me reading I can actually follow, brings back the words I'm learning at the right time, and drills the grammar of the
 lesson I'm on. So I built it. It runs on my laptop and I use it in the browser.
 
-![Deutsch-Trainer: the daily session, a reading text with tap-to-translate, and the progress page](docs/screenshots/overview.png)
+![Deutsch-Trainer: the daily session, a reading text with tap-to-translate, and the progress page](overview.png)
 
 <table>
   <tr>
-    <td width="50%"><img src="home.png" alt="Home screen"><br><sub><b>Heute</b>: one button starts today's mixed session; common mistakes come back as drills</sub></td>
-    <td width="50%"><img src="reading.png" alt="Reading text with a word tapped"><br><sub><b>Lesen</b>: a story written for me by Claude; tap any word for its meaning, article and plural</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="grammar.png" alt="Grammar drill"><br><sub><b>Grammatik</b>: drills for the grammar of each lesson (here: Perfekt with haben or sein)</sub></td>
-    <td width="50%"><img src="progress.png" alt="Progress page"><br><sub><b>Fortschritt</b>: streak, known words, activity and the vocabulary ladder</sub></td>
+    <td width="33%" valign="top"><sub><b>Heute</b>: one button starts today's mixed session, and my most common mistakes come back as drills</sub></td>
+    <td width="33%" valign="top"><sub><b>Lesen</b>: a story written for me by Claude; tap any word for its meaning, article and plural</sub></td>
+    <td width="33%" valign="top"><sub><b>Fortschritt</b>: known words, streak, daily activity and the vocabulary ladder</sub></td>
   </tr>
 </table>
+
+## Highlights
+
+- **AI output with guardrails:** Claude writes every reading text, but a spaCy checker verifies it only uses vocabulary and
+  grammar I've already learned, and sends it back for a rewrite if not (up to 3 times).
+- **Spaced repetition that learns from me:** FSRS schedules every review and can be re-fitted to my own review history.
+- **Data-driven curriculum:** lessons, grammar points and vocabulary live in JSON and CSV seed files, so adding a new
+  textbook is mostly adding data, not code.
+- **Tested:** about 170 automated tests, including ones that fail if any exercise uses grammar its lesson hasn't unlocked yet.
+- **Runs locally:** FastAPI and SQLite on my laptop, offline text-to-speech with Piper, and no API key needed.
 
 ## What it does
 
 - **Lesen (reading):** a new short story every day, written for me by Claude with about 98% words I already know, so only a
   few are new. Before I see it, a checker makes sure it only uses vocabulary and grammar from lessons I've done, and has it
   rewritten if not (up to 3 times). I can tap any word for its meaning, listen to the text and answer a few questions.
-- **Karten (vocabulary):** new words come from the texts, then climb a ladder: recognise the meaning, pick the German word with
-  the right article, fill a gap with the first letter given, then type it. The FSRS algorithm decides when each word comes
-  back. Small games mix it up: match pairs, der/die/das sorting, plurals, Perfekt with *hat* or *ist*.
+- **Karten (vocabulary):** new words only come from the texts, then climb a four-step ladder, all multiple choice: seen in a
+  text, pick the meaning, pick the German word with the right article, then learned. From there the FSRS algorithm decides
+  when each word comes back. Small games mix it up: match pairs, der/die/das sorting, plurals, Perfekt with *hat* or *ist*.
 - **Grammatik (drills):** gap, multiple-choice and word-order exercises for each lesson's grammar, 176 written by hand and more
   generated and checked by the app. My mistakes are logged and come back more often.
 - **Schreiben (writing):** three short writing tasks per lesson. Claude corrects them lightly and explains at most three
