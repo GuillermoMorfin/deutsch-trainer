@@ -4,6 +4,19 @@ My own app for learning German. I'm at A2.1 and working through the *Momente A2.
 gives me reading I can actually follow, brings back the words I'm learning at the right time, and drills the grammar of the
 lesson I'm on. So I built it. It runs on my laptop and I use it in the browser.
 
+![Deutsch-Trainer: the daily session, a reading text with tap-to-translate, and the progress page](docs/screenshots/overview.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="Home screen"><br><sub><b>Heute</b>: one button starts today's mixed session; common mistakes come back as drills</sub></td>
+    <td width="50%"><img src="docs/screenshots/reading.png" alt="Reading text with a word tapped"><br><sub><b>Lesen</b>: a story written for me by Claude; tap any word for its meaning, article and plural</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/grammar.png" alt="Grammar drill"><br><sub><b>Grammatik</b>: drills for the grammar of each lesson (here: Perfekt with haben or sein)</sub></td>
+    <td width="50%"><img src="docs/screenshots/progress.png" alt="Progress page"><br><sub><b>Fortschritt</b>: streak, known words, activity and the vocabulary ladder</sub></td>
+  </tr>
+</table>
+
 ## What it does
 
 - **Lesen (reading):** a new short story every day, written for me by Claude with about 98% words I already know, so only a
