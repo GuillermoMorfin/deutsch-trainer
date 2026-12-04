@@ -1,6 +1,6 @@
 # Deutsch-Trainer
 
-My own app for learning German. I'm at A2.1 and working through the *Momente A2.1* textbook, and I wanted one place that
+My own app for learning German. I'm at A2.1 and working based on the *Momente A2.1* textbook, and I wanted something personalized that
 gives me reading I can actually follow, brings back the words I'm learning at the right time, and drills the grammar of the
 lesson I'm on. So I built it. It runs on my laptop and I use it in the browser.
 
