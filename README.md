@@ -8,12 +8,12 @@ lesson I'm on. So I built it. It runs on my laptop and I use it in the browser.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/home.png" alt="Home screen"><br><sub><b>Heute</b>: one button starts today's mixed session; common mistakes come back as drills</sub></td>
-    <td width="50%"><img src="docs/screenshots/reading.png" alt="Reading text with a word tapped"><br><sub><b>Lesen</b>: a story written for me by Claude; tap any word for its meaning, article and plural</sub></td>
+    <td width="50%"><img src="home.png" alt="Home screen"><br><sub><b>Heute</b>: one button starts today's mixed session; common mistakes come back as drills</sub></td>
+    <td width="50%"><img src="reading.png" alt="Reading text with a word tapped"><br><sub><b>Lesen</b>: a story written for me by Claude; tap any word for its meaning, article and plural</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/grammar.png" alt="Grammar drill"><br><sub><b>Grammatik</b>: drills for the grammar of each lesson (here: Perfekt with haben or sein)</sub></td>
-    <td width="50%"><img src="docs/screenshots/progress.png" alt="Progress page"><br><sub><b>Fortschritt</b>: streak, known words, activity and the vocabulary ladder</sub></td>
+    <td width="50%"><img src="grammar.png" alt="Grammar drill"><br><sub><b>Grammatik</b>: drills for the grammar of each lesson (here: Perfekt with haben or sein)</sub></td>
+    <td width="50%"><img src="progress.png" alt="Progress page"><br><sub><b>Fortschritt</b>: streak, known words, activity and the vocabulary ladder</sub></td>
   </tr>
 </table>
 
