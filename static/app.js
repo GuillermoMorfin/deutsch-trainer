@@ -9,6 +9,8 @@ const api = async (path, opts = {}) => {
     ...opts,
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
+  const build = res.headers.get("X-App-Build");
+  if (build) { if (!api.build) api.build = build; else if (build !== api.build) api.stale = true; }
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res.json();
 };
@@ -371,7 +373,7 @@ function playGame(g, onDone) {
 // Match is survival: boards of 10 pairs; the first gets 60 s, each next one 5 s less. The run ends when time
 // runs out on a board or at the 2nd wrong pair (mistakes count over the whole run). Best run kept per device.
 function gameMatch(g, head, doneCard) {
-  const size = g.board || 10, lives = g.lives || 2;
+  const size = Math.min(g.board || 10, 12), lives = g.lives || 2;      // never more than 12 pairs on screen
   let pool = shuffle(g.pairs), board = 0, matchedAll = 0, mistakes = 0;
   const best = +(prefs.get("match-best") || 0);
   const nextPairs = () => {
@@ -2156,6 +2158,7 @@ const routes = [
 ];
 
 async function route() {
+  if (api.stale) return location.reload();       // the app was updated: load the new screens first
   const hash = location.hash || "#/";
   keyHandler = null;
   $app.innerHTML = skeleton();

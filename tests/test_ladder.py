@@ -177,6 +177,7 @@ def test_practice_formats_build_from_met_words(conn, kind):
     if kind == "match":
         assert len(g["pairs"]) >= 20 and len({p["en"] for p in g["pairs"]}) == len(g["pairs"])   # survival pool
         assert (g["board"], g["seconds"], g["step"], g["lives"]) == (10, 60, 5, 2)
+        assert all(len(b) <= 12 for b in g["boards"]) and sum(map(len, g["boards"])) == len(g["pairs"])
     if kind == "gender":
         assert len(g["nouns"]) == practice.GENDER_NOUNS
     if kind == "plural":
@@ -218,6 +219,10 @@ def test_every_day_has_a_favourite_game(conn):
 
 def test_cloze_needs_yesterdays_text(conn):
     assert practice.build(conn, "cloze") is None
+
+
+def test_api_responses_carry_the_front_end_build(client):
+    assert client.get("/api/practice/today").headers["X-App-Build"].isdigit()
 
 
 def test_practice_api(client):

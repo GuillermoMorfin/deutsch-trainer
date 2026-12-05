@@ -35,6 +35,18 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Deutsch-Trainer", lifespan=lifespan)
 
+# Front-end build stamp: changes when app.js/CSS change. An open tab that sees a new stamp reloads at its next
+# screen change, so old screen code never meets new data (that once put 120 match pairs on one board).
+APP_BUILD = str(int(max(f.stat().st_mtime for f in STATIC_DIR.glob("*.*"))))
+
+
+@app.middleware("http")
+async def build_header(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["X-App-Build"] = APP_BUILD
+    return response
+
 
 def get_db():
     """One connection per request. Requests run in a thread pool, and a shared sqlite3

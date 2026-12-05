@@ -31,7 +31,9 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
 - `app/srs.py` FSRS (py-fsrs 6) for step 4 + everyday checks. A1 words are never demoted. Times in DB are UTC.
 - `app/practice.py`: rotating formats (match, gender, plural, perfekt, cloze on yesterday's text), 2-3 per day,
   never the same set as the previous day (`practice_day`), always ≥ 1 favourite (match/gender/plural). Match is survival: boards of 10 pairs, 60 s then 5 s less per board (floor 15 s),
-  run ends on time-out or the 2nd wrong pair; best run in localStorage 'match-best'. They don't
+  run ends on time-out or the 2nd wrong pair; best run in localStorage 'match-best'.
+  Never > 12 pairs on screen. API responses carry `X-App-Build`; an open tab that sees a new build reloads at
+  its next route change (an old app.js once rendered the whole 120-pair pool on one board). They don't
   move ladder steps. Every format must need real German knowledge (the learner rejected 'odd one out' by lesson
   theme and both single-word listening games); distractors must be plausible learner errors, not nonsense.
 - Glosses are English (`settings.gloss_language`, default 'en'; `gloss_es` kept, optional). Spanish only as an

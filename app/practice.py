@@ -89,7 +89,8 @@ def build_match(conn, rng, col):
             break
     if len(pick) < MATCH_PAIRS:
         return None
-    return {"pairs": [{"id": w["id"], "de": display(w), "en": gloss_of(w, col)} for w in pick],
+    pairs = [{"id": w["id"], "de": display(w), "en": gloss_of(w, col)} for w in pick]
+    return {"pairs": pairs, "boards": [pairs[i:i + MATCH_PAIRS] for i in range(0, len(pairs), MATCH_PAIRS)],
             "board": MATCH_PAIRS, "seconds": MATCH_START, "step": MATCH_STEP, "min_seconds": MATCH_MIN,
             "lives": MATCH_LIVES}
 
