@@ -155,3 +155,17 @@ def test_new_plan_api(client):
         assert g["topic"] == "Ein Sonntag im Park" and g["set"]["source"] == "generated"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_each_plan_gets_a_new_kind_of_activity(conn):
+    w = FakeSpeakingWriter()
+    keys = []
+    for _ in range(speaking.RECENT_ACTIVITIES + 1):
+        speaking.generate_set(conn, w, 1)
+        keys.append(speaking.sets_for(conn, conn.execute("SELECT id FROM lesson WHERE number = 1").fetchone()[0])[-1]
+                    ["data"]["activity"]["key"])
+    assert all(len(set(keys[i:i + speaking.RECENT_ACTIVITIES])) == len(keys[i:i + speaking.RECENT_ACTIVITIES])
+               for i in range(len(keys)))                                 # no repeat within 4 plans
+    assert "TODAY'S ACTIVITY" in w.prompts[-1] and "photo" in w.prompts[-1]          # banned habit named
+    assert "challenge:" in w.prompts[-1] and "role play:" in w.prompts[-1]         # earlier sets shown in full
+    assert speaking.guide(conn, 1)["activity"]["name"]

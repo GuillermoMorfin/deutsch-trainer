@@ -57,6 +57,8 @@
 [data-theme="dark"] .gender-chip.sel,
 [data-theme="dark"] .gender-box.over { background: #45331d; }
 [data-theme="dark"] .case-table mark,
+[data-theme="dark"] .plural-table mark,
+[data-theme="dark"] .feedback mark,
 [data-theme="dark"] .flash-sentence mark { background: #5a4220; color: var(--ink-900); }
 [data-theme="dark"] .ring .track,
 [data-theme="dark"] .lesson-row.locked .ring .track { stroke: #3a3128; }

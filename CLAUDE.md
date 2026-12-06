@@ -70,10 +70,14 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
 - Token budget: the stable part of text prompts (personal context, grammar lists, known words) is in the system
   prompt (`generator.stable_context`) so repairs hit Claude Code's prompt cache; questions + glosses use haiku;
   every CLI call is logged to `data/llm_usage.jsonl`. Don't cut creativity for tokens: texts/speaking stay sonnet.
+- Plural game: study screen first (singular → plural side by side, grouped by `practice.plural_rule`, changed part
+  marked), then the quiz; rules are computed from article + ending + real plural, None when no pattern fits.
 - `app/speaking.py` (Sprechen): a plan for talking with the partner, no microphone or grading. A new plan every
   day per lesson (`speaking_set`): the seed (`app/seed/speaking.json`) first, then Claude Code writes one (new
   situation, lesson grammar, 2 recycled questions, verified lines, earlier sets passed in so nothing repeats);
-  'Neue Themen' writes another. `speaking_log` counts as activity.
+  'Neue Themen' writes another. Each plan gets an activity type from `speaking.ACTIVITIES` (alibi, two truths
+  one lie, story chain, taboo, debate, plan, interview, problem, speed round, then/now), never one of the last 4;
+  earlier sets' challenges and role plays go into the prompt; BANNED_HABITS (old photo, 'two sentences each'). `speaking_log` counts as activity.
 - `app/session.py` plans the daily flow and writes the day's text in a background thread with its own
   DB connection; `app/progress.py` computes streak (local days), mastery, errors, WPM.
 - `get_db` opens one sqlite connection per request; never share a connection across threads.

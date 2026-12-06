@@ -316,3 +316,16 @@ a.card:hover, a.lesson-row:hover, a.tile:hover { transform: translateY(-2px); bo
   .ladder-bar { grid-template-columns: 22px 1fr 34px; } .ladder-bar .progress { display: none; }
   .ladder-words li { grid-template-columns: 64px 1fr; } .ladder-words li > :last-child { grid-column: 2; }
 }
+
+/* plural study screen */
+.plural-group { padding: 14px 16px; }
+.plural-rule { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; margin: 0 0 8px; }
+.plural-rule .ico { width: 18px; height: 18px; color: var(--amber-500); margin-top: 2px; }
+.plural-table { width: 100%; border-collapse: collapse; font: 1.02rem var(--font-read); }
+.plural-table td { padding: 7px 4px; border-top: 1px solid var(--hairline); vertical-align: top; }
+.plural-table td:first-child span { display: block; font-family: var(--font-ui); }
+.plural-table .arrow { color: var(--muted); width: 1%; padding: 7px 8px; }
+.plural-table mark, .feedback mark { background: #fbe3b8; color: inherit; border-radius: 3px; padding: 0 1px; font-weight: 700; }
+.pl-same { color: var(--muted); font-size: .85em; }
+.plural-why { margin-top: 4px; color: var(--ink-700); }
+.speak-steps { margin: 6px 0 10px; padding-left: 20px; } .speak-steps li { margin-bottom: 4px; }

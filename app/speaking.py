@@ -46,6 +46,73 @@ def words_to_use(conn: sqlite3.Connection, lesson_number: int, limit: int = WORD
            ORDER BY k.ladder_since DESC, m.id LIMIT ?""", (lesson_number, limit)).fetchall())
 
 
+# ---- activities --------------------------------------------------------------------------------
+# The learner got bored of the same shape every day (questions, "answer in 2 sentences", then "look at an old
+# photo"). Each day's plan gets an activity type picked in code (no tokens), never one of the last RECENT_ACTIVITIES.
+# 'cards' = what the 6 German lines are for this activity; 'how' tells the writer how to build it.
+
+ACTIVITIES = [
+    {"key": "alibi", "name": "Das Alibi", "cards": "Fragen der Detektivin",
+     "how": "A detective game. Something small happened (the last piece of cake is gone, the bike is missing…). "
+            "The partner is the detective and asks the 6 questions; the learner must explain exactly where they were "
+            "and what they did, hour by hour, without contradicting themselves. Then swap roles. The challenge: the "
+            "detective wins a point for every contradiction or wrong verb form she catches."},
+    {"key": "lie", "name": "Zwei Wahrheiten, eine Lüge", "cards": "Nachfragen",
+     "how": "The learner tells three short stories about the theme (3-4 sentences each); two are true, one is "
+            "invented. The partner asks follow-up questions (the 6 questions are good follow-ups) and guesses the lie. "
+            "Then swap. The challenge: a scoring rule for the guessing, plus one grammar rule for the stories."},
+    {"key": "chain", "name": "Geschichtenkette", "cards": "Satzanfänge für die Geschichte",
+     "how": "Learner and partner build ONE funny story together, one sentence each, in turns. The 6 German lines are "
+            "story prompts to draw from when stuck (e.g. 'Plötzlich hat …'). The role-play starter is the first "
+            "sentence of the story. The challenge: every sentence must use the target grammar, and some WORDS BEING "
+            "LEARNED must appear before the story can end."},
+    {"key": "taboo", "name": "Wörter erklären", "cards": "Fragen danach",
+     "how": "A Tabu-style game: the learner explains words from WORDS BEING LEARNED and the lesson theme in German "
+            "without saying the word; the partner guesses. Then the partner asks the 6 questions, which use those "
+            "words. The challenge: a time limit per word and a point system."},
+    {"key": "debate", "name": "Entweder – oder", "cards": "Streitfragen",
+     "how": "A friendly debate. The 6 German lines are either-or questions or bold opinions about the theme "
+            "(e.g. 'Ist Laufen im Winter besser als im Sommer?'). The learner picks a side and argues for 30-60 "
+            "seconds with reasons; the partner always takes the other side. The challenge: a count of weil/deshalb/"
+            "denn (or the lesson grammar) per answer."},
+    {"key": "plan", "name": "Zusammen planen", "cards": "Fragen zur Planung",
+     "how": "Learner and partner plan something concrete together (a weekend, a dinner for friends, a day trip) "
+            "with constraints (budget, weather, time, someone who is vegetarian…). The 6 lines are questions that "
+            "drive the planning. The challenge: at the end the learner says the full plan in 5 sentences with the "
+            "lesson grammar."},
+    {"key": "interview", "name": "Das Interview", "cards": "Interviewfragen",
+     "how": "The learner plays a character, not themselves (Marco at 70, a famous runner after a marathon, the "
+            "owner of a Berlin Spätkauf, their own future self in 10 years…). The partner is a radio reporter and "
+            "asks the 6 questions. The learner has to invent the answers. The challenge: a grammar or detail rule."},
+    {"key": "problem", "name": "Problem am Schalter", "cards": "Sätze der anderen Person",
+     "how": "A role play with a real problem to solve (wrong order, broken bike after repair, lost luggage, a "
+            "double-booked room). The partner plays the clerk; the 6 lines are things the clerk says or asks, "
+            "including one surprise twist. The learner must reach a goal (refund, new appointment…). The challenge: "
+            "reach the goal and use the target grammar a set number of times."},
+    {"key": "speed", "name": "Schnellrunde", "cards": "Schnellfragen",
+     "how": "A fast game: the partner fires the 6 questions; the learner has 20 seconds per answer and must answer "
+            "with a full sentence. Then a second round where answers must be longer (3 sentences). The challenge: "
+            "points for every full sentence in time; a slip into English costs a point."},
+    {"key": "then_now", "name": "Früher und heute", "cards": "Vergleichsfragen",
+     "how": "Compare then and now in one concrete area of the theme (a city, a habit, technology, sport, a "
+            "neighbourhood). The 6 questions each ask for a contrast. No photos. The challenge: every answer has "
+            "one 'früher' sentence and one 'heute' sentence."},
+]
+RECENT_ACTIVITIES = 4
+BANNED_HABITS = ("looking at an old photo / photo album / picture on the phone",
+                 "a challenge that is just 'answer every question with two sentences and the partner counts'")
+
+
+def pick_activity(conn: sqlite3.Connection, seed: str | None = None) -> dict:
+    import random
+    recent = []
+    for (d,) in conn.execute("SELECT data FROM speaking_set ORDER BY id DESC LIMIT ?", (RECENT_ACTIVITIES,)):
+        a = json.loads(d).get("activity")
+        recent.append(a.get("key") if a else "interview")        # older sets were all question interviews
+    fresh = [a for a in ACTIVITIES if a["key"] not in recent] or ACTIVITIES
+    return random.Random(seed).choice(fresh)
+
+
 # ---- daily sets -------------------------------------------------------------------------------
 
 _state: dict[int, dict] = {}          # lesson number -> {"generating": bool, "error": str | None}
@@ -106,18 +173,21 @@ Futur, no Präteritum except war/hatte (and forms the list allows), no subordina
 conjunctions. Short, natural spoken German. Questions address the learner with "du".
 2. Pick ONE new everyday situation that fits the lesson THEME and is different from every EARLIER SET (a new \
 angle, not a rephrasing). Use the PERSONAL CONTEXT (Berlin, ESMT, running, cycling, friends, Marco).
-3. 6 questions: 4 about today's situation that make the learner use the TARGET GRAMMAR in the answer, then 2 that \
+3. 6 German lines (questions unless the ACTIVITY says otherwise): 4 about today's situation that make the learner use the TARGET GRAMMAR in the answer, then 2 that \
 recycle grammar from EARLIER LESSONS (say nothing about this in the question itself). Open questions (Warum? \
 Wie? Was?), not yes/no.
 4. The challenge is concrete and countable (e.g. "Answer every question with a weil-sentence; your partner counts \
 the verbs at the end").
 5. Weave in some of the WORDS BEING LEARNED.
-6. The role play: a realistic scene with clear roles and a goal, written in English; the starter is its first \
-German line.
-7. Phrases: 3-4 German sentence starters for the situation that are NOT in the lesson's Redemittel, ending in "…"."""
+6. Build today's ACTIVITY exactly as described: the 6 German lines are its cards, the challenge is its scoring \
+rule (a game, not homework), the role play is a short second part that fits it (setup in English, the starter \
+is its first German line), and the steps explain in 3-4 short English lines how to play.
+7. Phrases: 3-4 German sentence starters for the situation that are NOT in the lesson's Redemittel, ending in "…".
+8. Variety: never reuse a role play, challenge or situation from EARLIER SETS, and never use any of the \
+BANNED HABITS."""
 
 
-def build_prompt(conn: sqlite3.Connection, number: int) -> str:
+def build_prompt(conn: sqlite3.Connection, number: int, activity: dict | None = None) -> str:
     from .generator import personal_context
     lesson = _lesson(conn, number)
     codes = json.loads(lesson["grammar_points"]) if isinstance(lesson["grammar_points"], str) else lesson["grammar_points"]
@@ -136,10 +206,21 @@ def build_prompt(conn: sqlite3.Connection, number: int) -> str:
     redemittel = json.loads(lesson["redemittel"]) if isinstance(lesson["redemittel"], str) else lesson["redemittel"]
     previous = sets_for(conn, lesson["id"])
     seed = _seed().get(str(number))
-    history = [f"- {p['data'].get('topic') or 'first plan'}: " + " | ".join(p["data"]["questions"]) for p in previous]
+    def describe(d: dict) -> str:
+        act = (d.get("activity") or {}).get("name", "questions")
+        rp = (d.get("roleplay") or {}).get("setup") or ""
+        return (f"- {d.get('topic') or 'first plan'} [activity: {act}] questions: " + " | ".join(d["questions"])
+                + f" || challenge: {d.get('challenge', '')} || role play: {rp}")
+    history = [describe(p["data"]) for p in previous[-6:]]
     if seed and not any(p["source"] == "seed" for p in previous):
         history.append("- first plan: " + " | ".join(seed["questions"]))
-    return f"""LESSON {number}: {lesson['title']} · THEME: {lesson['theme']} · WORD FIELD: {lesson['word_field']}
+    activity = activity or pick_activity(conn)
+    return f"""TODAY'S ACTIVITY: {activity['name']} ({activity['cards']})
+{activity['how']}
+
+BANNED HABITS (used too often): {"; ".join(BANNED_HABITS)}
+
+LESSON {number}: {lesson['title']} · THEME: {lesson['theme']} · WORD FIELD: {lesson['word_field']}
 REDEMITTEL OF THE LESSON: {"; ".join(redemittel)}
 
 TARGET GRAMMAR:
@@ -178,7 +259,8 @@ def check_lines(conn: sqlite3.Connection, lines: list[str]) -> list[tuple[str, l
 def generate_set(conn: sqlite3.Connection, writer: Writer, number: int) -> dict:
     """Write, verify (one repair round), store and return today's new set."""
     lesson = _lesson(conn, number)
-    prompt = build_prompt(conn, number)
+    activity = pick_activity(conn, seed=f"{_today(conn)}-{number}-{len(sets_for(conn, lesson['id']))}")
+    prompt = build_prompt(conn, number, activity)
     s = writer.speaking(SYSTEM, prompt)
     bad = check_lines(conn, [*s.questions, s.roleplay_starter, *s.phrases])
     if bad:
@@ -193,7 +275,9 @@ def generate_set(conn: sqlite3.Connection, writer: Writer, number: int) -> dict:
     data = {"topic": s.topic, "focus": s.focus, "challenge": s.challenge, "questions": questions,
             "roleplay": {"setup": s.roleplay_setup, "starter": s.roleplay_starter}
             if s.roleplay_starter not in rejected else {"setup": s.roleplay_setup, "starter": None},
-            "phrases": [p for p in s.phrases if p not in rejected][:4]}
+            "phrases": [p for p in s.phrases if p not in rejected][:4],
+            "activity": {"key": activity["key"], "name": activity["name"], "cards": activity["cards"]},
+            "steps": s.steps[:4]}
     with transaction(conn):
         cur = conn.execute("INSERT INTO speaking_set (lesson_id, day, source, data) VALUES (?, ?, 'generated', ?)",
                            (lesson["id"], _today(conn), json.dumps(data, ensure_ascii=False)))
@@ -259,6 +343,7 @@ def guide(conn: sqlite3.Connection, lesson_number: int | None = None) -> dict:
         "focus": plan["focus"] if plan else None, "challenge": plan["challenge"] if plan else None,
         "questions": plan["questions"] if plan else [], "roleplay": plan.get("roleplay") if plan else None,
         "phrases": plan.get("phrases", []) if plan else [],
+        "activity": plan.get("activity") if plan else None, "steps": plan.get("steps", []) if plan else [],
         "redemittel": redemittel, "grammar": grammar,
         "words": words_to_use(conn, number), "errors": errors,
         "partner_tips": PARTNER_TIPS,

@@ -486,13 +486,38 @@ function choiceRounds(g, head, doneCard, { render, sub, after }) {
   show();
 }
 
+// Plural: first a study screen (singular and plural side by side, grouped by rule, the changed part marked),
+// then the quiz in a new order. The rule comes from practice.plural_rule (only when the word fits a pattern).
+function pluralHTML(sing, pl) {
+  let k = 0;
+  while (k < sing.length && k < pl.length && sing[k] === pl[k]) k += 1;
+  return k === pl.length ? `${esc(pl)}<span class="pl-same"> (=)</span>` : `${esc(pl.slice(0, k))}<mark>${esc(pl.slice(k))}</mark>`;
+}
+
 function gamePlural(g, head, doneCard) {
-  choiceRounds(g, head, doneCard, {
+  const groups = new Map();
+  g.rounds.forEach((r) => { const key = r.rule || ""; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(r); });
+  const order = [...groups.keys()].sort((x, y) => (x === "") - (y === "") || groups.get(y).length - groups.get(x).length);
+  const sing = (r) => r.prompt.split(" ").slice(1).join(" ");
+  $app.innerHTML = `${head("Erst lernen")}
+    <h2>Singular und Plural</h2>
+    <p class="small muted">Schau dir die ${g.rounds.length} Wörter an. Die Änderung im Plural ist markiert. Danach fragt dich das Spiel.</p>
+    ${order.map((key) => `<div class="card plural-group">
+      ${key ? `<p class="plural-rule">${icon("sparkle")}${esc(key)}</p>` : `<p class="plural-rule muted">Ohne feste Regel: einfach merken.</p>`}
+      <table class="plural-table"><tbody>${groups.get(key).map((r) => `<tr>
+        <td><b>${esc(r.prompt)}</b><span class="small muted">${esc(r.gloss)}</span></td>
+        <td class="arrow">→</td><td>die ${pluralHTML(sing(r), r.answer)}</td></tr>`).join("")}</tbody></table>
+    </div>`).join("")}
+    <button class="btn" id="go">Jetzt üben</button>`;
+  const go = $app.querySelector("#go");
+  go.addEventListener("click", () => choiceRounds({ ...g, rounds: shuffle(g.rounds) }, head, doneCard, {
     render: (r) => `<div class="flash"><div class="flash-word">${esc(r.prompt)}</div>
       <p class="small muted">${esc(r.gloss)} · Wie heißt der Plural?</p>
       <p class="flash-sentence">die ____</p></div>`,
-    after: (r) => `<div class="small">${esc(r.prompt)} → <b>die ${esc(r.answer)}</b></div>`,
-  });
+    after: (r) => `<div class="small">${esc(r.prompt)} → <b>die ${pluralHTML(sing(r), r.answer)}</b></div>
+      ${r.rule ? `<div class="small plural-why">${esc(r.rule)}</div>` : ""}`,
+  }));
+  window.scrollTo(0, 0);
 }
 
 function gamePerfekt(g, head, doneCard) {
@@ -2029,7 +2054,8 @@ async function viewSpeak(n) {
 
     <section class="card hero speak-focus">
       <span class="tile-ico">${icon("mic")}</span>
-      <div><p class="eyebrow">Heute im Fokus</p><h2>${esc(g.focus)}</h2>
+      <div><p class="eyebrow">${g.activity ? `Heute: ${esc(g.activity.name)}` : "Heute im Fokus"}</p><h2>${esc(g.focus)}</h2>
+        ${g.steps.length ? `<ol class="speak-steps">${g.steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
         <p><b>Challenge:</b> ${esc(g.challenge)}</p></div>
     </section>
 
@@ -2038,13 +2064,13 @@ async function viewSpeak(n) {
       <ul class="speak-list">${[...g.redemittel, ...g.phrases].map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
     </section>
 
-    ${g.questions.length ? `<section class="card"><h2>2 · Fragen <span class="muted small">5–8 Min.</span></h2>
-      <p class="small muted">Deine Partnerin stellt die Fragen, du antwortest mit 2–3 Sätzen. Dann tauscht ihr.</p>
+    ${g.questions.length ? `<section class="card"><h2>2 · ${esc(g.activity ? g.activity.cards : "Fragen")} <span class="muted small">5–8 Min.</span></h2>
+      ${g.activity ? "" : `<p class="small muted">Deine Partnerin stellt die Fragen, du antwortest mit 2–3 Sätzen. Dann tauscht ihr.</p>`}
       <ol class="speak-list questions">${g.questions.map((q) =>
         `<li><span>${esc(q)}</span><button class="icon-btn" data-say="${esc(q)}" aria-label="Anhören">▶</button></li>`).join("")}</ol>
     </section>` : ""}
 
-    ${g.roleplay ? `<section class="card"><h2>3 · Rollenspiel <span class="muted small">5 Min.</span></h2>
+    ${g.roleplay ? `<section class="card"><h2>3 · ${g.activity ? "Zweiter Teil" : "Rollenspiel"} <span class="muted small">5 Min.</span></h2>
       <p>${esc(g.roleplay.setup)}</p>
       ${g.roleplay.starter ? `<p class="example">„${esc(g.roleplay.starter)}“ <button class="icon-btn" data-say="${esc(g.roleplay.starter)}" aria-label="Anhören">▶</button></p>` : ""}
     </section>` : ""}

@@ -115,6 +115,8 @@ class SpeakingSetModel(BaseModel):
     roleplay_setup: str = Field(description="2-3 English sentences: the role play, who plays whom, the goal")
     roleplay_starter: str = Field(description="The first German line of the role play")
     phrases: list[str] = Field(description="3-4 extra German sentence starters for today's situation, ending in …")
+    steps: list[str] = Field(default_factory=list,
+                             description="3-4 short English steps: how to play today's ACTIVITY, in order")
 
 
 class Writer(Protocol):

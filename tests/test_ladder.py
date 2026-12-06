@@ -239,3 +239,23 @@ def test_practice_api(client):
 def test_tidy_quotes_always_terminates(before, after):
     b, a = ladder.tidy_quotes(before, after)
     assert isinstance(b, str) and isinstance(a, str)
+
+
+@pytest.mark.parametrize("article, lemma, plural, has", [
+    ("der", "Baum", "Bäume", "umlaut"), ("die", "Wohnung", "Wohnungen", "-ung"), ("das", "Haus", "Häuser", "-er"),
+    ("das", "Mädchen", "Mädchen", "-chen"), ("der", "Vater", "Väter", "umlaut"), ("das", "Auto", "Autos", "-s"),
+    ("die", "Ärztin", "Ärztinnen", "-innen"), ("das", "Museum", "Museen", "-um"), ("die", "Tasche", "Taschen", "-e"),
+    ("der", "Student", "Studenten", "-ent"), ("die", "WG", "WGs", "Abbreviations"),
+])
+def test_plural_rules_explain_the_pattern(article, lemma, plural, has):
+    assert has in practice.plural_rule(article, lemma, plural)
+
+
+def test_no_rule_when_the_word_does_not_fit_a_pattern():
+    assert practice.plural_rule("die", "Mutter", "Mütter") is None      # irregular: say nothing rather than guess
+    assert practice.plural_rule("das", "Herz", "Herzen") is None
+
+
+def test_plural_rounds_carry_the_rule(conn):
+    g = practice.build(conn, "plural", seed=3)
+    assert any(r["rule"] for r in g["rounds"])

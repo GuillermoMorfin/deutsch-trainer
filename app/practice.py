@@ -149,6 +149,68 @@ def wrong_plurals(lemma: str, plural: str) -> list[str]:
     return out
 
 
+FEM_EN = ("ung", "heit", "keit", "schaft", "ion", "tät", "ik", "ur", "ei")
+
+
+def plural_rule(article: str, lemma: str, plural: str) -> str | None:
+    """A short reason for the plural, only when the word really follows a common pattern; None otherwise.
+    Worked out from article + ending + the real plural, so it costs no tokens and is never wrong for the word."""
+    low, pl = lemma.lower(), plural.lower()
+    uml = umlauted(lemma).lower()
+    if pl == low:
+        if low.endswith(("chen", "lein")):
+            return "-chen/-lein words never change: only the article becomes die."
+        if article in ("der", "das") and low.endswith(("er", "el", "en")):
+            return "der/das words ending in -er, -el or -en add nothing in the plural: just die."
+        return None
+    if article in ("der", "das") and uml != low and pl == uml and low.endswith(("er", "el", "en")):
+        return "-er/-el words add no ending, but this one gets an umlaut (like Vater → Väter, Mutter → Mütter)."
+    if article == "die" and low.endswith("in") and pl == low + "nen":
+        return "Female -in → -innen, with a double n (die Ärztin → die Ärztinnen)."
+    if low.endswith("nis") and pl == low + "se":
+        return "-nis doubles the s: das Ergebnis → die Ergebnisse."
+    if low.endswith(("um", "us")) and pl == low[:-2] + "en":
+        return "Latin -um/-us is swapped for -en: das Museum → die Museen (like museos in Spanish, but with -en)."
+    if pl == low + "s":
+        if lemma.isupper() and len(lemma) <= 5:
+            return "Abbreviations add -s: die WG → die WGs, der Pkw → die Pkws."
+        if low[-1:] in "aiouy":
+            return "Ends in -a, -i, -o, -u or -y (often a loanword): add -s, like English and Spanish (das Auto → die Autos)."
+        return "A loanword: it keeps the -s plural from English."
+    if article == "die":
+        if low.endswith(FEM_EN) and pl == low + "en":
+            return "die words ending in -ung, -heit, -keit, -schaft, -ion, -tät always add -en."
+        if low.endswith(("e", "el", "er")) and pl == low + "n":
+            return "Most die words take -(e)n; ending in -e (or -el/-er) → just add -n."
+        if pl == low + "en":
+            return "About 9 in 10 die words take -(e)n in the plural."
+        if pl == uml + "e":
+            return "A small group of one-syllable die words take umlaut + -e (die Hand → die Hände, die Stadt → die Städte)."
+        return None
+    if article == "der":
+        if low.endswith("e") and pl == low + "n":
+            return "der words ending in -e (often people or animals: der Junge, der Kollege) add -n."
+        if pl == low + "en" and low.endswith(("ant", "ent", "ist", "at", "oge", "ad", "on")):
+            return "der words ending in -ant, -ent, -ist, -at (der Student, der Polizist, der Automat) add -en."
+        if pl == low + "en":
+            return "A small group of der words add -en (der Mensch → die Menschen, der Herr → die Herren)."
+        if pl == uml + "e" and uml != low:
+            return "Many der words add -e, often with an umlaut on the last a/o/u (der Baum → die Bäume, der Zug → die Züge)."
+        if pl == low + "e":
+            return "Many der words add -e (der Tag → die Tage, der Brief → die Briefe)."
+        if pl == uml + "er":
+            return "A few der words take -er + umlaut, like das words (der Mann → die Männer)."
+        return None
+    if article == "das":
+        if pl == uml + "er":
+            return "Short das words often take -er, plus an umlaut when they can (das Haus → die Häuser, das Kind → die Kinder)."
+        if pl == low + "e":
+            return "das words also often add -e (das Jahr → die Jahre, das Spiel → die Spiele)."
+        if low.endswith("e") and pl == low + "n":
+            return "das words ending in -e add -n (das Auge → die Augen, das Ende → die Enden)."
+    return None
+
+
 def build_plural(conn, rng, col):
     nouns = [w for w in met_words(conn, "NOUN")
              if w["article"] and w["plural"] and w["plural"] not in ("-", "") and " " not in w["lemma"]]
@@ -161,7 +223,8 @@ def build_plural(conn, rng, col):
         options = [w["plural"], *wrong[:3]]
         rng.shuffle(options)
         rounds.append({"prompt": f"{w['article']} {w['lemma']}", "gloss": gloss_of(w, col),
-                       "answer": w["plural"], "options": options})
+                       "answer": w["plural"], "options": options,
+                       "rule": plural_rule(w["article"], w["lemma"], w["plural"])})
     return {"rounds": rounds[:PLURAL_ROUNDS]} if len(rounds) >= 4 else None
 
 
