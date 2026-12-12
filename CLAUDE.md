@@ -84,3 +84,6 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
 - Seed text (Redemittel, drills, fixtures) must pass the verifier at its lesson; tests enforce this.
 - `static/` front end (hash router in `app.js`), served by FastAPI; `sw.js` at root scope.
 - Tests: `uv run pytest`. Each test gets its own DB via `TRAINER_DB`.
+- Server runs as a launchd agent (`~/Library/LaunchAgents/local.deutsch-trainer.plist`, port 8000, starts at login,
+  restarts on crash, log `~/Library/Logs/deutsch-trainer.log`). Don't start a second uvicorn on 8000; after backend
+  changes restart it with `launchctl kickstart -k gui/$(id -u)/local.deutsch-trainer`. Use port 8001 + a DB copy for tests.
