@@ -3,12 +3,17 @@
 const $app = document.getElementById("app");
 const $toast = document.getElementById("toast");
 
+const OFFLINE = "Der Server läuft gerade nicht. Starte ihn im Projektordner mit: uv run uvicorn app.main:app --port 8000";
 const api = async (path, opts = {}) => {
-  const res = await fetch(`/api${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...opts,
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(`/api${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...opts,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+  } catch { throw new Error(OFFLINE); }
+  if (res.status === 503 || !(res.headers.get("Content-Type") || "").includes("json")) throw new Error(OFFLINE);
   const build = res.headers.get("X-App-Build");
   if (build) { if (!api.build) api.build = build; else if (build !== api.build) api.stale = true; }
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);

@@ -1,5 +1,5 @@
 // Service worker: app shell cached for offline use; API is network-first with cached fallback.
-const CACHE = "trainer-v37";
+const CACHE = "trainer-v38";
 const SHELL = ["/", "/static/styles.css", "/static/theme.css", "/static/dark.css", "/static/app.js", "/static/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -24,6 +24,9 @@ self.addEventListener("fetch", (e) => {
         if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match("/")))
+      // API: last cached answer, else a clear JSON error (never the HTML start page, which can't be parsed)
+      .catch(() => caches.match(req).then((r) => r || (url.pathname.startsWith("/api/")
+        ? new Response(JSON.stringify({ detail: "offline" }), { status: 503, headers: { "Content-Type": "application/json" } })
+        : caches.match("/"))))
   );
 });
