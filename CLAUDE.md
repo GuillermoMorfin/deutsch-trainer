@@ -72,6 +72,9 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
   every CLI call is logged to `data/llm_usage.jsonl`. Don't cut creativity for tokens: texts/speaking stay sonnet.
 - Plural game: study screen first (singular → plural side by side, grouped by `practice.plural_rule`, changed part
   marked), then the quiz; rules are computed from article + ending + real plural, None when no pattern fits.
+- `app/artikel.py` der/die/das game (#/artikel): 14 topics in `app/seed/artikel.txt` (no lesson, no deck), sudden death,
+  English meaning on top; a word returns 4-7 cards later until right 3× (`article_stat`), then known (texts may use it)
+  + review card in 30 days; ladder words untouched. Hints from `gender_rule` (compound last part, endings, -e, verb→das).
 - `app/speaking.py` (Sprechen): a plan for talking with the partner, no microphone or grading. A new plan every
   day per lesson (`speaking_set`): the seed (`app/seed/speaking.json`) first, then Claude Code writes one (new
   situation, lesson grammar, 2 recycled questions, verified lines, earlier sets passed in so nothing repeats);

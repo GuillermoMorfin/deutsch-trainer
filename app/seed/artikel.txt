@@ -1,0 +1,475 @@
+# Common nouns by topic for the der/die/das game (written for this app). Same format as everyday.txt:
+# N art lemma plural | es | en      @key Name = a category (key is used in URLs and records)
+@essen Essen
+N das Brot Brote | el pan | bread
+N das Brötchen Brötchen | el panecillo | bread roll
+N die Butter - | la mantequilla | butter
+N der Käse - | el queso | cheese
+N die Wurst Würste | el embutido, la salchicha | sausage
+N der Schinken Schinken | el jamón | ham
+N das Ei Eier | el huevo | egg
+N die Milch - | la leche | milk
+N der Joghurt Joghurts | el yogur | yoghurt
+N der Reis - | el arroz | rice
+N die Nudel Nudeln | la pasta, el fideo | noodle, pasta
+N das Fleisch - | la carne | meat
+N das Hähnchen Hähnchen | el pollo | chicken (food)
+N der Fisch Fische | el pescado, el pez | fish
+N die Suppe Suppen | la sopa | soup
+N der Salat Salate | la ensalada, la lechuga | salad, lettuce
+N die Soße Soßen | la salsa | sauce
+N das Salz - | la sal | salt
+N der Pfeffer - | la pimienta | pepper
+N der Zucker - | el azúcar | sugar
+N das Mehl - | la harina | flour
+N das Öl Öle | el aceite | oil
+N der Honig - | la miel | honey
+N die Marmelade Marmeladen | la mermelada | jam
+N der Kuchen Kuchen | el pastel | cake
+N der Keks Kekse | la galleta | biscuit, cookie
+N die Schokolade Schokoladen | el chocolate | chocolate
+N das Eis - | el helado, el hielo | ice cream, ice
+N die Pizza Pizzas | la pizza | pizza
+N das Müsli Müslis | el muesli | muesli
+N der Senf - | la mostaza | mustard
+N die Sahne - | la nata | cream
+N das Steak Steaks | el filete | steak
+N die Bratwurst Bratwürste | la salchicha a la parrilla | fried sausage
+@obst Obst & Gemüse
+N der Apfel Äpfel | la manzana | apple
+N die Banane Bananen | el plátano | banana
+N die Birne Birnen | la pera | pear
+N die Orange Orangen | la naranja | orange
+N die Zitrone Zitronen | el limón | lemon
+N die Erdbeere Erdbeeren | la fresa | strawberry
+N die Kirsche Kirschen | la cereza | cherry
+N die Traube Trauben | la uva | grape
+N die Ananas Ananas | la piña | pineapple
+N die Melone Melonen | el melón | melon
+N der Pfirsich Pfirsiche | el melocotón | peach
+N die Pflaume Pflaumen | la ciruela | plum
+N die Himbeere Himbeeren | la frambuesa | raspberry
+N die Tomate Tomaten | el tomate | tomato
+N die Gurke Gurken | el pepino | cucumber
+N die Zwiebel Zwiebeln | la cebolla | onion
+N der Knoblauch - | el ajo | garlic
+N die Karotte Karotten | la zanahoria | carrot
+N die Kartoffel Kartoffeln | la patata | potato
+N der Brokkoli - | el brócoli | broccoli
+N der Spinat - | las espinacas | spinach
+N der Pilz Pilze | la seta | mushroom
+N die Bohne Bohnen | la judía, el frijol | bean
+N die Erbse Erbsen | el guisante | pea
+N der Mais - | el maíz | corn
+N die Avocado Avocados | el aguacate | avocado
+N die Nuss Nüsse | la nuez | nut
+N der Kürbis Kürbisse | la calabaza | pumpkin
+N die Aubergine Auberginen | la berenjena | aubergine, eggplant
+N die Zucchini Zucchini | el calabacín | courgette, zucchini
+@trinken Getränke & Café
+N das Wasser - | el agua | water
+N der Saft Säfte | el zumo | juice
+N der Kaffee - | el café | coffee
+N der Tee Tees | el té | tea
+N das Bier Biere | la cerveza | beer
+N der Wein Weine | el vino | wine
+N die Cola Colas | la cola | cola
+N die Limonade Limonaden | la limonada | lemonade
+N der Sekt Sekte | el cava | sparkling wine
+N der Kakao - | el cacao | hot chocolate, cocoa
+N der Cocktail Cocktails | el cóctel | cocktail
+N die Flasche Flaschen | la botella | bottle
+N das Glas Gläser | el vaso | glass
+N die Tasse Tassen | la taza | cup
+N der Becher Becher | el vaso de plástico, la taza | mug, beaker
+N die Dose Dosen | la lata | can, tin
+N der Kasten Kästen | la caja | crate
+N der Strohhalm Strohhalme | la pajita | straw
+N die Speisekarte Speisekarten | la carta, el menú | menu
+N die Rechnung Rechnungen | la cuenta | bill
+N das Trinkgeld Trinkgelder | la propina | tip
+N der Kellner Kellner | el camarero | waiter
+N die Kellnerin Kellnerinnen | la camarera | waitress
+N der Tisch Tische | la mesa | table
+N das Frühstück Frühstücke | el desayuno | breakfast
+N das Mittagessen Mittagessen | la comida | lunch
+N das Abendessen Abendessen | la cena | dinner
+@kueche Küche
+N der Topf Töpfe | la olla | pot
+N die Pfanne Pfannen | la sartén | pan
+N der Teller Teller | el plato | plate
+N die Schüssel Schüsseln | el bol | bowl
+N die Gabel Gabeln | el tenedor | fork
+N das Messer Messer | el cuchillo | knife
+N der Löffel Löffel | la cuchara | spoon
+N der Herd Herde | la cocina, los fogones | stove
+N der Backofen Backöfen | el horno | oven
+N der Kühlschrank Kühlschränke | la nevera | fridge
+N die Mikrowelle Mikrowellen | el microondas | microwave
+N die Spülmaschine Spülmaschinen | el lavavajillas | dishwasher
+N das Spülbecken Spülbecken | el fregadero | sink
+N der Wasserkocher Wasserkocher | el hervidor | kettle
+N die Kaffeemaschine Kaffeemaschinen | la cafetera | coffee machine
+N der Toaster Toaster | la tostadora | toaster
+N das Schneidebrett Schneidebretter | la tabla de cortar | chopping board
+N der Deckel Deckel | la tapa | lid
+N die Reibe Reiben | el rallador | grater
+N das Sieb Siebe | el colador | sieve
+N der Korkenzieher Korkenzieher | el sacacorchos | corkscrew
+N der Dosenöffner Dosenöffner | el abrelatas | can opener
+N das Geschirr - | la vajilla | dishes
+N das Besteck Bestecke | los cubiertos | cutlery
+N die Serviette Servietten | la servilleta | napkin
+N das Geschirrtuch Geschirrtücher | el paño de cocina | tea towel
+N der Mülleimer Mülleimer | el cubo de basura | bin
+N die Schublade Schubladen | el cajón | drawer
+N das Tablett Tabletts | la bandeja | tray
+N die Kanne Kannen | la jarra, la tetera | jug, pot
+N der Mixer Mixer | la batidora | blender
+N das Rezept Rezepte | la receta | recipe
+@wohnung Wohnung & Möbel
+N das Sofa Sofas | el sofá | sofa
+N der Sessel Sessel | el sillón | armchair
+N der Stuhl Stühle | la silla | chair
+N das Bett Betten | la cama | bed
+N der Schrank Schränke | el armario | cupboard, wardrobe
+N das Regal Regale | la estantería | shelf
+N die Lampe Lampen | la lámpara | lamp
+N der Teppich Teppiche | la alfombra | carpet, rug
+N der Vorhang Vorhänge | la cortina | curtain
+N das Kissen Kissen | el cojín, la almohada | cushion, pillow
+N die Decke Decken | la manta, el techo | blanket, ceiling
+N der Spiegel Spiegel | el espejo | mirror
+N das Bild Bilder | el cuadro, la imagen | picture
+N die Uhr Uhren | el reloj | clock, watch
+N die Pflanze Pflanzen | la planta | plant
+N das Fenster Fenster | la ventana | window
+N die Tür Türen | la puerta | door
+N die Wand Wände | la pared | wall
+N der Boden Böden | el suelo | floor
+N die Treppe Treppen | la escalera | stairs
+N der Balkon Balkone | el balcón | balcony
+N das Zimmer Zimmer | la habitación | room
+N das Schlafzimmer Schlafzimmer | el dormitorio | bedroom
+N das Wohnzimmer Wohnzimmer | el salón | living room
+N die Küche Küchen | la cocina | kitchen
+N das Bad Bäder | el baño | bathroom
+N der Flur Flure | el pasillo | hallway
+N der Keller Keller | el sótano | cellar
+N der Schlüssel Schlüssel | la llave | key
+N die Heizung Heizungen | la calefacción | heating
+N der Schreibtisch Schreibtische | el escritorio | desk
+N die Kommode Kommoden | la cómoda | chest of drawers
+N der Kleiderschrank Kleiderschränke | el armario ropero | wardrobe
+N das Dach Dächer | el tejado | roof
+@bad Bad & Putzen
+N die Dusche Duschen | la ducha | shower
+N die Badewanne Badewannen | la bañera | bathtub
+N das Waschbecken Waschbecken | el lavabo | washbasin
+N die Toilette Toiletten | el váter | toilet
+N das Handtuch Handtücher | la toalla | towel
+N die Seife Seifen | el jabón | soap
+N das Shampoo Shampoos | el champú | shampoo
+N die Zahnbürste Zahnbürsten | el cepillo de dientes | toothbrush
+N die Zahnpasta Zahnpasten | la pasta de dientes | toothpaste
+N der Kamm Kämme | el peine | comb
+N die Bürste Bürsten | el cepillo | brush
+N der Föhn Föhne | el secador | hairdryer
+N der Rasierer Rasierer | la maquinilla de afeitar | razor
+N die Creme Cremes | la crema | cream (skin)
+N das Deo Deos | el desodorante | deodorant
+N das Parfüm Parfüms | el perfume | perfume
+N das Toilettenpapier - | el papel higiénico | toilet paper
+N die Waschmaschine Waschmaschinen | la lavadora | washing machine
+N das Waschmittel Waschmittel | el detergente | washing powder
+N die Schere Scheren | las tijeras | scissors
+N das Pflaster Pflaster | la tirita | plaster, band-aid
+N der Schwamm Schwämme | la esponja | sponge
+N der Lappen Lappen | el trapo | cloth
+N der Besen Besen | la escoba | broom
+N der Staubsauger Staubsauger | la aspiradora | vacuum cleaner
+N der Eimer Eimer | el cubo | bucket
+N der Müll - | la basura | rubbish
+N die Wäsche - | la ropa sucia, la colada | laundry
+N der Kleiderbügel Kleiderbügel | la percha | coat hanger
+@koerper Körper
+N der Kopf Köpfe | la cabeza | head
+N das Gesicht Gesichter | la cara | face
+N das Auge Augen | el ojo | eye
+N das Ohr Ohren | la oreja | ear
+N die Nase Nasen | la nariz | nose
+N der Mund Münder | la boca | mouth
+N der Zahn Zähne | el diente | tooth
+N die Zunge Zungen | la lengua | tongue
+N das Haar Haare | el pelo | hair
+N der Hals Hälse | el cuello, la garganta | neck, throat
+N die Schulter Schultern | el hombro | shoulder
+N der Arm Arme | el brazo | arm
+N die Hand Hände | la mano | hand
+N der Finger Finger | el dedo | finger
+N der Daumen Daumen | el pulgar | thumb
+N der Bauch Bäuche | la barriga | belly
+N der Rücken Rücken | la espalda | back
+N das Bein Beine | la pierna | leg
+N das Knie Knie | la rodilla | knee
+N der Fuß Füße | el pie | foot
+N der Zeh Zehen | el dedo del pie | toe
+N das Herz Herzen | el corazón | heart
+N der Magen Mägen | el estómago | stomach
+N die Lunge Lungen | el pulmón | lung
+N das Blut - | la sangre | blood
+N die Haut Häute | la piel | skin
+N der Muskel Muskeln | el músculo | muscle
+N die Brust Brüste | el pecho | chest, breast
+N die Lippe Lippen | el labio | lip
+N die Stirn Stirnen | la frente | forehead
+N das Gehirn Gehirne | el cerebro | brain
+N der Knochen Knochen | el hueso | bone
+@kleidung Kleidung
+N die Hose Hosen | el pantalón | trousers
+N die Jeans Jeans | los vaqueros | jeans
+N das Hemd Hemden | la camisa | shirt
+N die Bluse Blusen | la blusa | blouse
+N das T-Shirt T-Shirts | la camiseta | T-shirt
+N der Pullover Pullover | el jersey | jumper, sweater
+N die Jacke Jacken | la chaqueta | jacket
+N der Mantel Mäntel | el abrigo | coat
+N das Kleid Kleider | el vestido | dress
+N der Rock Röcke | la falda | skirt
+N der Schuh Schuhe | el zapato | shoe
+N der Turnschuh Turnschuhe | la zapatilla de deporte | trainer, sneaker
+N der Stiefel Stiefel | la bota | boot
+N die Socke Socken | el calcetín | sock
+N der Schal Schals | la bufanda | scarf
+N die Mütze Mützen | el gorro | woolly hat, cap
+N der Hut Hüte | el sombrero | hat
+N der Handschuh Handschuhe | el guante | glove
+N der Gürtel Gürtel | el cinturón | belt
+N die Krawatte Krawatten | la corbata | tie
+N der Anzug Anzüge | el traje | suit
+N die Unterhose Unterhosen | los calzoncillos, las bragas | underpants
+N der Schlafanzug Schlafanzüge | el pijama | pyjamas
+N die Tasche Taschen | el bolso, el bolsillo | bag, pocket
+N der Rucksack Rucksäcke | la mochila | backpack
+N die Brille Brillen | las gafas | glasses
+N die Sonnenbrille Sonnenbrillen | las gafas de sol | sunglasses
+N die Kette Ketten | la cadena, el collar | chain, necklace
+N der Ring Ringe | el anillo | ring
+N der Regenschirm Regenschirme | el paraguas | umbrella
+N der Knopf Knöpfe | el botón | button
+N die Größe Größen | la talla | size
+@verkehr Verkehr
+N das Auto Autos | el coche | car
+N der Bus Busse | el autobús | bus
+N die Bahn Bahnen | el tren | train, railway
+N der Zug Züge | el tren | train
+N die U-Bahn U-Bahnen | el metro | underground
+N die S-Bahn S-Bahnen | el tren de cercanías | suburban train
+N die Straßenbahn Straßenbahnen | el tranvía | tram
+N das Fahrrad Fahrräder | la bicicleta | bicycle
+N das Motorrad Motorräder | la moto | motorbike
+N das Taxi Taxis | el taxi | taxi
+N das Flugzeug Flugzeuge | el avión | plane
+N das Schiff Schiffe | el barco | ship
+N das Boot Boote | la barca | boat
+N der Lkw Lkws | el camión | lorry, truck
+N der Roller Roller | el patinete, la vespa | scooter
+N die Ampel Ampeln | el semáforo | traffic light
+N die Straße Straßen | la calle | street
+N die Kreuzung Kreuzungen | el cruce | crossroads
+N der Bahnhof Bahnhöfe | la estación | station
+N die Haltestelle Haltestellen | la parada | stop
+N der Flughafen Flughäfen | el aeropuerto | airport
+N die Fahrkarte Fahrkarten | el billete | ticket
+N der Reifen Reifen | el neumático | tyre
+N das Rad Räder | la rueda | wheel
+N der Motor Motoren | el motor | engine
+N das Lenkrad Lenkräder | el volante | steering wheel
+N der Parkplatz Parkplätze | el aparcamiento | parking space
+N die Tankstelle Tankstellen | la gasolinera | petrol station
+N das Benzin - | la gasolina | petrol
+N der Stau Staus | el atasco | traffic jam
+N die Autobahn Autobahnen | la autopista | motorway
+N der Helm Helme | el casco | helmet
+N die Brücke Brücken | el puente | bridge
+N der Führerschein Führerscheine | el carné de conducir | driving licence
+N die Bremse Bremsen | el freno | brake
+@stadt Stadt
+N das Haus Häuser | la casa | house
+N die Kirche Kirchen | la iglesia | church
+N das Rathaus Rathäuser | el ayuntamiento | town hall
+N die Schule Schulen | la escuela | school
+N das Krankenhaus Krankenhäuser | el hospital | hospital
+N die Apotheke Apotheken | la farmacia | pharmacy
+N die Bank Banken | el banco | bank
+N die Post - | Correos | post office
+N der Supermarkt Supermärkte | el supermercado | supermarket
+N die Bäckerei Bäckereien | la panadería | bakery
+N das Restaurant Restaurants | el restaurante | restaurant
+N das Café Cafés | la cafetería | café
+N die Kneipe Kneipen | el bar | pub
+N das Kino Kinos | el cine | cinema
+N das Theater Theater | el teatro | theatre
+N das Museum Museen | el museo | museum
+N der Park Parks | el parque | park
+N der Platz Plätze | la plaza, el sitio | square, place
+N der Markt Märkte | el mercado | market
+N das Hotel Hotels | el hotel | hotel
+N die Bibliothek Bibliotheken | la biblioteca | library
+N das Schwimmbad Schwimmbäder | la piscina | swimming pool
+N der Laden Läden | la tienda | shop
+N das Geschäft Geschäfte | la tienda, el negocio | shop, business
+N die Polizei - | la policía | police
+N das Gebäude Gebäude | el edificio | building
+N der Turm Türme | la torre | tower
+N die Ecke Ecken | la esquina | corner
+N das Denkmal Denkmäler | el monumento | monument
+N der Spielplatz Spielplätze | el parque infantil | playground
+N die Universität Universitäten | la universidad | university
+N das Stadion Stadien | el estadio | stadium
+N der Friseur Friseure | la peluquería, el peluquero | hairdresser
+N der Kiosk Kioske | el quiosco | kiosk
+@natur Natur & Wetter
+N der Baum Bäume | el árbol | tree
+N die Blume Blumen | la flor | flower
+N das Gras Gräser | la hierba | grass
+N der Wald Wälder | el bosque | forest
+N der Berg Berge | la montaña | mountain
+N der See Seen | el lago | lake
+N das Meer Meere | el mar | sea
+N der Fluss Flüsse | el río | river
+N der Strand Strände | la playa | beach
+N die Insel Inseln | la isla | island
+N der Himmel - | el cielo | sky
+N die Sonne Sonnen | el sol | sun
+N der Mond Monde | la luna | moon
+N der Stern Sterne | la estrella | star
+N die Wolke Wolken | la nube | cloud
+N der Regen - | la lluvia | rain
+N der Schnee - | la nieve | snow
+N der Wind Winde | el viento | wind
+N das Gewitter Gewitter | la tormenta | thunderstorm
+N der Blitz Blitze | el rayo | lightning
+N der Nebel - | la niebla | fog
+N das Wetter - | el tiempo | weather
+N die Luft - | el aire | air
+N der Stein Steine | la piedra | stone
+N die Erde - | la tierra | earth, soil
+N das Feld Felder | el campo | field
+N die Wiese Wiesen | el prado | meadow
+N das Blatt Blätter | la hoja | leaf, sheet
+N der Sand - | la arena | sand
+N die Welle Wellen | la ola | wave
+N der Regenbogen Regenbögen | el arcoíris | rainbow
+N das Tal Täler | el valle | valley
+N der Garten Gärten | el jardín | garden
+@tiere Tiere
+N der Hund Hunde | el perro | dog
+N die Katze Katzen | el gato | cat
+N das Pferd Pferde | el caballo | horse
+N die Kuh Kühe | la vaca | cow
+N das Schwein Schweine | el cerdo | pig
+N das Schaf Schafe | la oveja | sheep
+N die Ziege Ziegen | la cabra | goat
+N das Huhn Hühner | la gallina | hen
+N der Vogel Vögel | el pájaro | bird
+N die Ente Enten | el pato | duck
+N die Maus Mäuse | el ratón | mouse
+N die Ratte Ratten | la rata | rat
+N das Kaninchen Kaninchen | el conejo | rabbit
+N der Hase Hasen | la liebre | hare
+N der Bär Bären | el oso | bear
+N der Wolf Wölfe | el lobo | wolf
+N der Fuchs Füchse | el zorro | fox
+N der Löwe Löwen | el león | lion
+N der Tiger Tiger | el tigre | tiger
+N der Elefant Elefanten | el elefante | elephant
+N der Affe Affen | el mono | monkey
+N die Giraffe Giraffen | la jirafa | giraffe
+N das Zebra Zebras | la cebra | zebra
+N die Schlange Schlangen | la serpiente, la cola | snake, queue
+N der Frosch Frösche | la rana | frog
+N die Spinne Spinnen | la araña | spider
+N die Biene Bienen | la abeja | bee
+N die Fliege Fliegen | la mosca | fly
+N der Schmetterling Schmetterlinge | la mariposa | butterfly
+N die Ameise Ameisen | la hormiga | ant
+N das Eichhörnchen Eichhörnchen | la ardilla | squirrel
+N die Taube Tauben | la paloma | pigeon
+N der Igel Igel | el erizo | hedgehog
+N die Schildkröte Schildkröten | la tortuga | turtle
+N der Hai Haie | el tiburón | shark
+N der Delfin Delfine | el delfín | dolphin
+N das Insekt Insekten | el insecto | insect
+@technik Technik & Büro
+N der Computer Computer | el ordenador | computer
+N der Laptop Laptops | el portátil | laptop
+N das Handy Handys | el móvil | mobile phone
+N das Smartphone Smartphones | el smartphone | smartphone
+N der Bildschirm Bildschirme | la pantalla | screen
+N die Tastatur Tastaturen | el teclado | keyboard
+N der Drucker Drucker | la impresora | printer
+N das Kabel Kabel | el cable | cable
+N das Ladegerät Ladegeräte | el cargador | charger
+N der Akku Akkus | la batería | battery (rechargeable)
+N die Batterie Batterien | la pila | battery
+N der Fernseher Fernseher | la televisión | TV set
+N die Fernbedienung Fernbedienungen | el mando a distancia | remote control
+N der Kopfhörer Kopfhörer | los auriculares | headphones
+N der Lautsprecher Lautsprecher | el altavoz | speaker
+N die Kamera Kameras | la cámara | camera
+N das Tablet Tablets | la tableta | tablet
+N die App Apps | la app | app
+N das Passwort Passwörter | la contraseña | password
+N die E-Mail E-Mails | el correo electrónico | e-mail
+N die Steckdose Steckdosen | el enchufe | socket
+N der Stecker Stecker | el enchufe (macho) | plug
+N der Schalter Schalter | el interruptor | switch
+N der Kuli Kulis | el boli | pen
+N der Bleistift Bleistifte | el lápiz | pencil
+N der Stift Stifte | el bolígrafo, el lápiz | pen, pencil
+N das Heft Hefte | el cuaderno | exercise book
+N das Papier Papiere | el papel | paper
+N der Ordner Ordner | la carpeta | folder
+N der Kalender Kalender | el calendario | calendar
+N der Zettel Zettel | la nota, el papelito | note, slip of paper
+N der Radiergummi Radiergummis | la goma de borrar | rubber, eraser
+N das Lineal Lineale | la regla | ruler
+N die Büroklammer Büroklammern | el clip | paper clip
+N der Termin Termine | la cita | appointment
+N das Internet - | internet | internet
+@sport Sport & Freizeit
+N der Ball Bälle | la pelota | ball
+N das Tor Tore | el gol, la portería | goal
+N das Spiel Spiele | el juego, el partido | game, match
+N die Mannschaft Mannschaften | el equipo | team
+N der Verein Vereine | el club | club
+N das Training Trainings | el entrenamiento | training
+N der Lauf Läufe | la carrera | run
+N das Rennen Rennen | la carrera | race
+N die Medaille Medaillen | la medalla | medal
+N der Pokal Pokale | la copa | cup, trophy
+N das Netz Netze | la red | net
+N der Schläger Schläger | la raqueta | racket
+N das Fitnessstudio Fitnessstudios | el gimnasio | gym
+N die Hantel Hanteln | la pesa | dumbbell
+N die Yogamatte Yogamatten | la esterilla de yoga | yoga mat
+N das Ziel Ziele | la meta, el objetivo | finish, goal
+N der Sieg Siege | la victoria | win
+N die Niederlage Niederlagen | la derrota | defeat
+N der Fan Fans | el aficionado | fan
+N der Schiedsrichter Schiedsrichter | el árbitro | referee
+N das Konzert Konzerte | el concierto | concert
+N das Buch Bücher | el libro | book
+N das Hobby Hobbys | el hobby | hobby
+N die Gitarre Gitarren | la guitarra | guitar
+N das Klavier Klaviere | el piano | piano
+N das Lied Lieder | la canción | song
+N die Party Partys | la fiesta | party
+N das Picknick Picknicks | el pícnic | picnic
+N der Ausflug Ausflüge | la excursión | trip, outing
+N das Zelt Zelte | la tienda de campaña | tent
+N das Puzzle Puzzles | el puzle | jigsaw puzzle
+N der Marathon Marathons | el maratón | marathon
+N die Strecke Strecken | el recorrido | route, distance
+N die Karte Karten | la entrada, la carta, el mapa | ticket, card, map

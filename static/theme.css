@@ -217,7 +217,7 @@ a.card:hover, a.lesson-row:hover, a.tile:hover { transform: translateY(-2px); bo
 .tricks { padding-left: 18px; margin: 0; } .tricks li { margin-bottom: 8px; }
 .review-top { gap: 12px; } .review-top a[href="#/cases"] { margin-left: auto; }
 .tile-grid { grid-template-columns: repeat(4, 1fr); }
-@media (min-width: 640px) { .tile-grid { grid-template-columns: repeat(7, 1fr); } }
+@media (min-width: 640px) { .tile-grid { grid-template-columns: repeat(8, 1fr); } }
 .drill-fb .feedback .diff { color: var(--ink-900); font-weight: 400; }
 
 /* Sprechen: conversation plan */
@@ -329,3 +329,20 @@ a.card:hover, a.lesson-row:hover, a.tile:hover { transform: translateY(-2px); bo
 .pl-same { color: var(--muted); font-size: .85em; }
 .plural-why { margin-top: 4px; color: var(--ink-700); }
 .speak-steps { margin: 6px 0 10px; padding-left: 20px; } .speak-steps li { margin-bottom: 4px; }
+
+/* der/die/das game */
+.artikel-cats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin-top: 12px; }
+.artikel-cat { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: inherit; padding: 14px; margin: 0; }
+.artikel-card { text-align: center; }
+.artikel-card .flash-gloss { margin-bottom: 6px; }
+.artikel-card .flash-word { font-size: 2rem; }
+.artikel-dots { color: var(--amber-500); letter-spacing: 4px; font-size: .8rem; margin-top: 4px; }
+.artikel-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+.artikel-btn { min-height: 64px; font: 700 1.3rem var(--font-ui); border-radius: var(--r-md); justify-content: center;
+  display: flex; align-items: center; gap: 8px; border-width: 2px; }
+.artikel-btn.g-der { color: var(--der); border-color: var(--der); }
+.artikel-btn.g-die { color: var(--die); border-color: var(--die); }
+.artikel-btn.g-das { color: var(--das); border-color: var(--das); }
+.artikel-btn kbd { font: 600 .7rem var(--font-ui); color: var(--muted); }
+.artikel-btn.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.artikel-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }

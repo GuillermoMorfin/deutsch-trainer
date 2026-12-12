@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-from . import drills, export, generator, ladder, optimize, practice, progress, session, speaking, srs, tts, writing  # noqa: E402
+from . import artikel, drills, export, generator, ladder, optimize, practice, progress, session, speaking, srs, tts, writing  # noqa: E402
 from . import progress as progress_mod  # noqa: E402  (get_lesson has a local named 'progress')
 from .db import connect, row_to_dict, rows_to_dicts, transaction  # noqa: E402
 from .llm import GenerationError, LLMUnavailable, Writer, default_writer  # noqa: E402
@@ -662,6 +662,44 @@ def service_worker():
 
 
 # ---- practice formats (rotate daily) ---------------------------------------------------------
+
+class ArtikelAnswer(BaseModel):
+    lemma_id: int
+    article: Literal["der", "die", "das"]
+
+
+class ArtikelRun(BaseModel):
+    category: str = Field(max_length=40)
+    streak: int = Field(ge=0, le=10000)
+
+
+@app.get("/api/artikel")
+def artikel_overview(db: sqlite3.Connection = Depends(get_db)):
+    return {"categories": artikel.overview(db), "learn_at": artikel.LEARN_AT}
+
+
+@app.get("/api/artikel/{key}")
+def artikel_deck(key: str, db: sqlite3.Connection = Depends(get_db)):
+    try:
+        return artikel.deck(db, key)
+    except LookupError:
+        raise HTTPException(404, "unknown category")
+
+
+@app.post("/api/artikel/answer")
+def artikel_answer(body: ArtikelAnswer, db: sqlite3.Connection = Depends(get_db)):
+    with transaction(db):
+        try:
+            return artikel.answer(db, body.lemma_id, body.article)
+        except LookupError:
+            raise HTTPException(404, "unknown word")
+
+
+@app.post("/api/artikel/run")
+def artikel_run(body: ArtikelRun, db: sqlite3.Connection = Depends(get_db)):
+    with transaction(db):
+        return artikel.finish_run(db, body.category, body.streak)
+
 
 @app.get("/api/practice/today")
 def practice_today(db: sqlite3.Connection = Depends(get_db)):

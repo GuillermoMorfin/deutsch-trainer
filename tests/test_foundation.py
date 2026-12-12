@@ -13,8 +13,10 @@ def test_seed_is_idempotent(tmp_path):
     assert first == second
     assert conn.execute("SELECT COUNT(*) FROM lesson").fetchone()[0] == 12
     added_everyday = conn.execute("SELECT COUNT(*) FROM lemma WHERE source = 'manual' AND deck = 'alltag'").fetchone()[0]
+    added_game = conn.execute("""SELECT COUNT(*) FROM lemma WHERE source = 'manual' AND deck IS NULL
+                                    AND id IN (SELECT lemma_id FROM word_category)""").fetchone()[0]
     assert conn.execute("SELECT COUNT(*) FROM lemma").fetchone()[0] == \
-        first["a1_lemmas"] + first["lesson_lemmas"] + added_everyday
+        first["a1_lemmas"] + first["lesson_lemmas"] + added_everyday + added_game
 
 
 def test_every_a1_noun_has_an_article():

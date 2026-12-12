@@ -209,6 +209,32 @@ def seed_everyday(conn: sqlite3.Connection) -> int:
     return n
 
 
+def seed_artikel(conn: sqlite3.Connection) -> int:
+    """Topic categories for the der/die/das game (seed/artikel.txt). Existing words are linked, missing ones
+    added without a lesson or deck, so they never enter lessons or the everyday checks."""
+    path = SEED_DIR / "artikel.txt"
+    if not path.exists():
+        return 0
+    category, order, n = None, 0, 0
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("@"):
+            category = line[1:].split(" ", 1)[0]
+            continue
+        order += 1
+        r = parse_compact(line)
+        find = lambda: conn.execute("SELECT id FROM lemma WHERE lemma = ? AND pos = 'NOUN' AND article = ?",
+                                    (r["lemma"], r["article"])).fetchone()
+        if find() is None:
+            upsert_lemmas(conn, [r], lesson=None, source="manual", mark_known=False)
+        conn.execute("INSERT OR IGNORE INTO word_category (lemma_id, category, ord) VALUES (?, ?, ?)",
+                     (find()[0], category, order))
+        n += 1
+    return n
+
+
 def seed_exercises(conn: sqlite3.Connection) -> int:
     items = json.loads((SEED_DIR / "book_exercises.json").read_text(encoding="utf-8"))
     for it in items:
@@ -240,6 +266,7 @@ def seed_all(conn: sqlite3.Connection) -> dict[str, int]:
             "book_exercises": seed_exercises(conn),
             "drills": seed_drills(conn),
             "everyday": seed_everyday(conn),
+            "artikel": seed_artikel(conn),
             "cognates": refresh_cognates(conn),
         }
 

@@ -241,3 +241,23 @@ CREATE TABLE IF NOT EXISTS speaking_set (
     data       TEXT NOT NULL,                  -- JSON: topic, focus, challenge, questions, roleplay, phrases
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- der/die/das game (app/artikel.py): topic categories, answers per word, best runs per category.
+CREATE TABLE IF NOT EXISTS word_category (
+    lemma_id  INTEGER NOT NULL REFERENCES lemma(id) ON DELETE CASCADE,
+    category  TEXT NOT NULL,
+    ord       INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (lemma_id, category)
+);
+CREATE TABLE IF NOT EXISTS article_stat (
+    lemma_id  INTEGER PRIMARY KEY REFERENCES lemma(id) ON DELETE CASCADE,
+    correct   INTEGER NOT NULL DEFAULT 0,
+    wrong     INTEGER NOT NULL DEFAULT 0,
+    last_ts   TEXT
+);
+CREATE TABLE IF NOT EXISTS article_run (
+    id        INTEGER PRIMARY KEY,
+    category  TEXT NOT NULL,
+    streak    INTEGER NOT NULL,
+    ts        TEXT NOT NULL DEFAULT (datetime('now'))
+);

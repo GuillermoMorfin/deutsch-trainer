@@ -164,7 +164,8 @@ async function viewHome() {
     <p class="section-title">Einzeln üben</p>
     <div class="tile-grid">
       ${[["#/review", "cards", "Karten"], ["#/read", "book", "Lesen"], ["#/drill", "puzzle", "Grammatik"], ["#/write", "pen", "Schreiben"],
-         ["#/listen", "headphones", "Hören"], ["#/speak", "mic", "Sprechen"], ["#/cases", "table", "Spickzettel"]].map(([href, ic, label]) =>
+         ["#/listen", "headphones", "Hören"], ["#/speak", "mic", "Sprechen"], ["#/artikel", "flame", "der·die·das"],
+         ["#/cases", "table", "Spickzettel"]].map(([href, ic, label]) =>
         `<a class="tile" href="${href}"><span class="tile-ico">${icon(ic)}</span>${label}</a>`).join("")}
     </div>`;
 }
@@ -355,6 +356,82 @@ function viewPractice() {
     $app.innerHTML = `<div class="card hero review-done"><p class="eyebrow">Übungen</p><h1>Fertig!</h1>
       <p class="small muted">Morgen gibt es andere Formate.</p><a class="btn" href="#/">Zur Übersicht</a></div>`;
   });
+}
+
+// ---- der/die/das: sudden death by topic ------------------------------------------------------
+// English meaning on top, the noun below, three article buttons. One wrong answer ends the run. A word comes back
+// a few cards later until it was right 3 times (over all runs); then it counts as known and can appear in texts.
+
+async function viewArtikelList() {
+  const { categories, learn_at } = await api("/artikel");
+  $app.innerHTML = `<p class="eyebrow">Spiel · ohne Fehler so weit wie möglich</p><h1>der · die · das</h1>
+    <p class="small muted">Wähle ein Thema. Ein falscher Artikel beendet die Runde. ${learn_at}× richtig = gelernt:
+      das Wort darf dann in deinen Texten vorkommen.</p>
+    <div class="artikel-cats">${categories.map((c) => `<a class="card artikel-cat" href="#/artikel/${esc(c.key)}">
+      <b>${esc(c.name)}</b><span class="small muted">${c.learned} / ${c.words} gelernt</span>
+      <div class="progress"><i style="width:${pct(c.words ? c.learned / c.words : 0)}"></i></div>
+      ${c.best ? `<span class="small">Rekord: ${c.best}</span>` : `<span class="small muted">Noch nicht gespielt</span>`}</a>`).join("")}</div>`;
+}
+
+async function viewArtikel(key) {
+  const d = await api(`/artikel/${key}`);
+  const learnAt = d.learn_at;
+  const count = new Map(d.words.map((w) => [w.id, w.correct]));
+  let queue = [...d.words], streak = 0, learned = 0, over = false;
+  const play = () => {
+    if (!queue.length) queue = shuffle(d.words);                       // endless: start over with everything
+    const w = queue.shift();
+    $app.innerHTML = `<div class="match-top"><a href="#/artikel" class="small">✕ ${esc(d.name)}</a>
+        <span class="timer">${streak} ${icon("flame")}</span></div>
+      <p class="small muted" style="text-align:right">Rekord: ${Math.max(d.best, streak)}</p>
+      <div class="flash artikel-card">
+        <div class="flash-gloss big">${esc(w.gloss)}</div>
+        <div class="flash-word">${esc(w.lemma)}</div>
+        <div class="artikel-dots">${"●".repeat(Math.min(count.get(w.id), learnAt))}${"○".repeat(Math.max(0, learnAt - count.get(w.id)))}</div>
+      </div>
+      <div class="artikel-btns">${["der", "die", "das"].map((a, k) =>
+        `<button class="opt artikel-btn g-${a}" data-a="${a}"><kbd>${k + 1}</kbd>${a}</button>`).join("")}</div>
+      <div class="feedback" hidden></div>`;
+    let answered = false;
+    const pick = async (b) => {
+      if (answered || over) return;
+      answered = true; keyHandler = null;
+      $app.querySelectorAll(".artikel-btn").forEach((x) => (x.disabled = true));
+      const r = await api("/artikel/answer", { method: "POST", body: { lemma_id: w.id, article: b.dataset.a } });
+      b.classList.add(r.correct ? "right" : "wrong");
+      const fb = $app.querySelector(".feedback");
+      fb.hidden = false;
+      if (r.correct) {
+        streak += 1;
+        count.set(w.id, r.correct_count);
+        if (r.correct_count < learnAt) queue.splice(Math.min(queue.length, 4 + Math.floor(Math.random() * 4)), 0, w);
+        if (r.learned_now) learned += 1;
+        fb.className = "feedback ok";
+        fb.innerHTML = `<strong>✓ <span class="art ${r.answer}">${r.answer}</span> ${esc(w.lemma)}</strong>
+          ${r.learned_now ? `<div class="small">Gelernt! Das Wort kann jetzt in deinen Texten vorkommen.</div>` : ""}
+          ${w.rule ? `<div class="small">${esc(w.rule)}</div>` : ""}`;
+        setTimeout(play, w.rule || r.learned_now ? 1700 : 750);
+        return;
+      }
+      over = true;
+      $app.querySelector(`.artikel-btn[data-a="${r.answer}"]`).classList.add("right");
+      const res = await api("/artikel/run", { method: "POST", body: { category: key, streak } });
+      fb.className = "feedback bad";
+      fb.innerHTML = `<strong>✗ Es heißt <span class="art ${r.answer}">${r.answer}</span> ${esc(w.lemma)}</strong>
+        ${w.rule ? `<div class="small">${esc(w.rule)}</div>` : ""}
+        <p style="margin:10px 0 4px"><b>${res.record && streak ? "Neuer Rekord: " : "Serie: "}${streak}</b>
+          ${res.record && streak ? "" : `<span class="muted"> · Rekord ${res.best}</span>`}
+          ${learned ? `<br><span class="small">${learned} ${learned === 1 ? "Wort" : "Wörter"} neu gelernt.</span>` : ""}</p>
+        <div class="toolbar"><button class="btn" id="again">Nochmal</button>
+          <a class="btn secondary" href="#/artikel">Anderes Thema</a></div>`;
+      if (res.record && streak >= 10) celebrate();
+      const again = $app.querySelector("#again");
+      again.addEventListener("click", () => viewArtikel(key)); again.focus();
+    };
+    $app.querySelectorAll(".artikel-btn").forEach((b) => b.addEventListener("click", () => pick(b)));
+    keyHandler = (e) => { const b = $app.querySelectorAll(".artikel-btn")[+e.key - 1]; if (b) pick(b); };
+  };
+  play();
 }
 
 // ---- practice formats ----------------------------------------------------------------------
@@ -2180,6 +2257,8 @@ const routes = [
   [/^#\/drill$/, "home", () => viewDrill(null)],
   [/^#\/cases$/, "home", viewCases],
   [/^#\/practice$/, "home", viewPractice],
+  [/^#\/artikel$/, "home", viewArtikelList],
+  [/^#\/artikel\/([a-z_]+)$/, "home", (m) => viewArtikel(m[1])],
   [/^#\/speak$/, "home", () => viewSpeak(null)],
   [/^#\/speak\/(\d+)$/, "home", (m) => viewSpeak(m[1])],
   [/^#\/drill\/([A-Z0-9_]+)$/, "home", (m) => viewDrill(m[1])],
