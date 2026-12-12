@@ -346,3 +346,7 @@ a.card:hover, a.lesson-row:hover, a.tile:hover { transform: translateY(-2px); bo
 .artikel-btn kbd { font: 600 .7rem var(--font-ui); color: var(--muted); }
 .artikel-btn.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
 .artikel-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.artikel-list { list-style: none; padding: 0; margin: 4px 0 0; }
+.artikel-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 10px; }
+.artikel-list .artikel-hint { grid-column: 1 / -1; color: var(--ink-700); }
+.artikel-start { width: 100%; margin: 6px 0 16px; }

@@ -75,6 +75,7 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
 - `app/artikel.py` der/die/das game (#/artikel): 14 topics in `app/seed/artikel.txt` (no lesson, no deck), sudden death,
   English meaning on top; a word returns 4-7 cards later until right 3× (`article_stat`), then known (texts may use it)
   + review card in 30 days; ladder words untouched. Hints from `gender_rule` (compound last part, endings, -e, verb→das).
+  Study screen first (`artikel.GENERAL_RULES` + the topic's words by article); 'Nochmal' skips it.
 - `app/speaking.py` (Sprechen): a plan for talking with the partner, no microphone or grading. A new plan every
   day per lesson (`speaking_set`): the seed (`app/seed/speaking.json`) first, then Claude Code writes one (new
   situation, lesson grammar, 2 recycled questions, verified lines, earlier sets passed in so nothing repeats);

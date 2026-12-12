@@ -71,6 +71,26 @@ def gender_rule(lemma: str, article: str, plural: str | None, nouns: dict[str, s
     return None
 
 
+# Shown before every game: the patterns that settle most nouns (general German facts, not book content).
+GENERAL_RULES = {
+    "der": ["Male people and animals: der Mann, der Lehrer, der Löwe",
+            "Days, months, seasons and most weather: der Montag, der Mai, der Winter, der Regen",
+            "Endings -ling, -ismus, -ig, -ich, -or: der Schmetterling, der Honig, der Teppich, der Motor",
+            "Most alcoholic drinks (but das Bier) and car brands: der Wein, der Sekt, der BMW"],
+    "die": ["Female people and animals: die Frau, die Lehrerin, die Kuh",
+            "Endings -ung, -heit, -keit, -schaft, -ion, -tät, -ei, -ik: always die",
+            "About 9 in 10 nouns ending in -e: die Tasse, die Lampe (but der Käse, das Auge)",
+            "Numbers as nouns and most trees and flowers: die Eins, die Eiche, die Rose"],
+    "das": ["Endings -chen and -lein (small things): always das, das Brötchen, das Mädchen",
+            "Verbs used as nouns: das Essen, das Rennen, das Training",
+            "Most words starting with Ge-: das Gebäude, das Gesicht, das Geschirr",
+            "Endings -ment, -um, metals, colours as nouns: das Dokument, das Museum, das Gold, das Blau"],
+    "all": ["Compounds: the LAST part decides. der Kühlschrank because der Schrank; das Krankenhaus because das Haus",
+            "Spanish doesn't help: el problema = das Problem, la mano = die Hand but el coche = das Auto. "
+            "Learn every noun with its article, never alone."],
+}
+
+
 def _lexicon(conn: sqlite3.Connection) -> tuple[dict[str, str], set[str]]:
     nouns = {r[0]: r[1] for r in conn.execute("SELECT lemma, article FROM lemma WHERE pos = 'NOUN'")}
     verbs = {r[0].lower() for r in conn.execute("SELECT lemma FROM lemma WHERE pos = 'VERB'")}
@@ -106,7 +126,7 @@ def deck(conn: sqlite3.Connection, key: str, seed: int | None = None) -> dict:
     words.sort(key=lambda w: (w["correct"] >= LEARN_AT, w["correct"]))     # not learned yet first
     for w in words:
         w["rule"] = gender_rule(w["lemma"], w["article"], w["plural"], nouns, verbs)
-    return cat | {"words": words, "best": _best(conn, key), "learn_at": LEARN_AT}
+    return cat | {"words": words, "best": _best(conn, key), "learn_at": LEARN_AT, "rules": GENERAL_RULES}
 
 
 def answer(conn: sqlite3.Connection, lemma_id: int, article: str, at: datetime | None = None) -> dict:

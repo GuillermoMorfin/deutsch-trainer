@@ -27,6 +27,7 @@ def test_every_category_has_enough_common_nouns(conn):
     assert len(cats) >= 12 and all(c["words"] >= 25 for c in cats)
     d = artikel.deck(conn, "kueche")
     assert all(w["article"] in ("der", "die", "das") and w["gloss"] for w in d["words"])
+    assert set(d["rules"]) == {"der", "die", "das", "all"}                     # study screen before the game
 
 
 def test_game_words_stay_out_of_lessons_and_everyday_checks(conn):

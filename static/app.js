@@ -373,8 +373,29 @@ async function viewArtikelList() {
       ${c.best ? `<span class="small">Rekord: ${c.best}</span>` : `<span class="small muted">Noch nicht gespielt</span>`}</a>`).join("")}</div>`;
 }
 
-async function viewArtikel(key) {
+// Study first (the learner found starting cold "a guessing game"): general rules, then every word of the topic by
+// article with its English meaning and hint. "Nochmal" after a run skips straight to the game.
+async function viewArtikel(key, skipStudy = false) {
   const d = await api(`/artikel/${key}`);
+  if (!skipStudy) {
+    const by = (a) => d.words.filter((w) => w.article === a).sort((x, y) => x.lemma.localeCompare(y.lemma, "de"));
+    $app.innerHTML = `<p class="eyebrow">der · die · das · ${esc(d.name)}</p><h1>Erst lernen</h1>
+      <p class="small muted">Lies die Regeln und die Wörter, dann starte das Spiel. Ein falscher Artikel beendet die Runde.</p>
+      <button class="btn artikel-start">Spiel starten</button>
+      <div class="card"><h2>Die wichtigsten Regeln</h2>
+        ${["der", "die", "das"].map((a) => `<h3><span class="art ${a}">${a}</span></h3>
+          <ul class="speak-list">${d.rules[a].map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`).join("")}
+        <h3>Immer</h3><ul class="speak-list">${d.rules.all.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      </div>
+      ${["der", "die", "das"].map((a) => `<div class="card"><h2><span class="art ${a}">${a}</span>
+          <span class="small muted">${by(a).length} Wörter</span></h2>
+        <ul class="artikel-list">${by(a).map((w) => `<li class="word g-${a}"><b><span class="art ${a}">${a}</span> ${esc(w.lemma)}</b>
+          <span class="muted">${esc(w.gloss)}</span>${w.rule ? `<span class="small artikel-hint">${esc(w.rule)}</span>` : ""}</li>`).join("")}</ul>
+      </div>`).join("")}
+      <button class="btn artikel-start">Spiel starten</button>`;
+    $app.querySelectorAll(".artikel-start").forEach((b) => b.addEventListener("click", () => viewArtikel(key, true)));
+    return;
+  }
   const learnAt = d.learn_at;
   const count = new Map(d.words.map((w) => [w.id, w.correct]));
   let queue = [...d.words], streak = 0, learned = 0, over = false;
@@ -423,10 +444,11 @@ async function viewArtikel(key) {
           ${res.record && streak ? "" : `<span class="muted"> · Rekord ${res.best}</span>`}
           ${learned ? `<br><span class="small">${learned} ${learned === 1 ? "Wort" : "Wörter"} neu gelernt.</span>` : ""}</p>
         <div class="toolbar"><button class="btn" id="again">Nochmal</button>
+          <a class="btn secondary" href="#/artikel/${esc(key)}" id="study">Wörter ansehen</a>
           <a class="btn secondary" href="#/artikel">Anderes Thema</a></div>`;
       if (res.record && streak >= 10) celebrate();
       const again = $app.querySelector("#again");
-      again.addEventListener("click", () => viewArtikel(key)); again.focus();
+      again.addEventListener("click", () => viewArtikel(key, true)); again.focus();
     };
     $app.querySelectorAll(".artikel-btn").forEach((b) => b.addEventListener("click", () => pick(b)));
     keyHandler = (e) => { const b = $app.querySelectorAll(".artikel-btn")[+e.key - 1]; if (b) pick(b); };
