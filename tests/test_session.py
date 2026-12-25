@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+import json
+
 import pytest
 
 from app import generator, progress, session, srs
@@ -61,7 +63,8 @@ def test_done_today_flags(conn):
 
 def test_full_plan_without_history_skips_warmup(conn):
     p = session.plan(conn, "full")
-    assert [s["kind"] for s in p["steps"]] == ["text", "review", "drill", "write"]   # the text brings the new words
+    kinds = [s["kind"] for s in p["steps"]]
+    assert kinds[0] == "text" and kinds[1] in ("drill", "write") and kinds[2:] == ["review"]   # focus before the cards
     assert [s["kind"] for s in session.plan(conn, "quick")["steps"]] == ["review", "drill"]
 
 
@@ -118,14 +121,15 @@ def test_concurrent_requests_do_not_share_a_connection(client):
     assert set(codes) == {200}
 
 
-@pytest.mark.parametrize("minutes, review, rounds, drills", [(20, 40, 2, 8), (30, 60, 3, 12), (40, 80, 3, 16)])
+@pytest.mark.parametrize("minutes, review, rounds, drills", [(20, 40, 2, 5), (30, 60, 3, 6), (40, 80, 3, 8)])
 def test_plan_scales_with_session_length(conn, minutes, review, rounds, drills):
     # 'rounds' = number of rotating practice formats in the vocab step
     conn.execute("UPDATE settings SET session_minutes = ?", (minutes,))
     p = session.plan(conn, "full")
     by = {s["kind"]: s for s in p["steps"]}
     assert p["minutes"] == minutes
-    assert by["review"]["limit"] == review and by["review"]["practice"] and by["drill"]["n"] == drills
+    assert by["review"]["limit"] == review and by["review"]["practice"] and session.SIZES[minutes]["drills"] == drills
+    assert by.get("drill", {"n": drills})["n"] == drills
     assert session.SIZES[minutes]["practice"] == rounds
     assert "speak" not in by
 
@@ -190,3 +194,39 @@ def test_words_met_in_text_count_even_without_cards(conn):
     row = conn.execute("SELECT state, times_seen_in_text FROM known_word WHERE lemma_id = ?", (letzt,)).fetchone()
     assert row["times_seen_in_text"] == 1 and row["state"] == "new"
     assert progress.lesson_check(conn, 1)["words_seen"] > 6
+
+
+def _day_for(kind):
+    from datetime import date, timedelta
+    d = date(2026, 12, 1)
+    while session.FOCUS_CYCLE[d.toordinal() % 3] != kind:
+        d += timedelta(days=1)
+    return d
+
+
+def test_focus_rotates_grammar_writing_review(conn):
+    from datetime import timedelta
+    d = _day_for("grammar")
+    steps = [session.focus_step(conn, 6, (d + timedelta(days=k)).isoformat()) for k in range(3)]
+    assert [s["focus"] for s in steps] == ["grammar", "write", "review"]
+    lesson = json.loads(conn.execute("SELECT grammar_points FROM lesson WHERE number = 1").fetchone()[0])
+    assert steps[0]["code"] in lesson and steps[0]["n"] == 6
+    assert steps[2]["code"] and steps[2]["label"] == "Wiederholung"
+    conn.execute("INSERT INTO drill_item (grammar_code, type, prompt, answers, full_sentence, source) "
+                 "SELECT 'A1_CASES', type, prompt, answers, full_sentence, source FROM drill_item LIMIT 1")
+    assert session.focus_step(conn, 6, (d + timedelta(days=2)).isoformat())["code"] == "A1_CASES"   # earlier first
+
+
+def test_lesson_grammar_works_through_the_points(conn):
+    d = _day_for("grammar").isoformat()
+    first = session.focus_step(conn, 6, d)["code"]
+    items = [r[0] for r in conn.execute("SELECT id FROM drill_item WHERE grammar_code = ?", (first,))]
+    for i in items[:6]:
+        conn.execute("INSERT INTO drill_attempt (item_id, answer, correct) VALUES (?, 'x', 1)", (i,))
+    assert session.focus_step(conn, 6, d)["code"] != first          # next time: the lesson's next point
+
+
+def test_review_targets_the_most_frequent_mistake(conn):
+    conn.execute("INSERT INTO error_log (grammar_code, example, count, last_seen) VALUES ('KONJ_WEIL', 'weil ich habe', 9, datetime('now'))")
+    conn.execute("UPDATE grammar_point SET unlocked = 1 WHERE code = 'KONJ_WEIL'")
+    assert session.focus_step(conn, 6, _day_for("review").isoformat())["code"] == "KONJ_WEIL"

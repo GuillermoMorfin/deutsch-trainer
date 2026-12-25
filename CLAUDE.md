@@ -82,6 +82,9 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
   'Neue Themen' writes another. Each plan gets an activity type from `speaking.ACTIVITIES` (alibi, two truths
   one lie, story chain, taboo, debate, plan, interview, problem, speed round, then/now), never one of the last 4;
   earlier sets' challenges and role plays go into the prompt; BANNED_HABITS (old photo, 'two sentences each'). `speaking_log` counts as activity.
+- Daily session order: warm-up → text → today's focus (`session.focus_step`, rotating by day: lesson grammar (point
+  practised least in 14 days) / writing / review (most frequent error, else earlier point, else weakest lesson point),
+  5-8 drills) → cards + practice. The learner never reached grammar/writing when they came last.
 - `app/session.py` plans the daily flow and writes the day's text in a background thread with its own
   DB connection; `app/progress.py` computes streak (local days), mastery, errors, WPM.
 - `get_db` opens one sqlite connection per request; never share a connection across threads.

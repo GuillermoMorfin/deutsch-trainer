@@ -1,8 +1,8 @@
 """The daily ~20-minute session (Nation's four strands) and Quick 5.
 
 full : warm-up re-read (fluency) → new text + questions (input; it brings the day's new words)
-       → vocabulary: the ladder (new words by multiple choice, due cloze/typing cards) and 2-3
-         rotating practice formats → grammar drill (language) → write (output)
+       → today's focus, right after the text (the learner kept stopping before grammar/writing at the end):
+         a rotation of lesson grammar / writing / grammar review → vocabulary: the ladder + 2-3 practice formats
 quick: vocabulary (max 20) → 3 drill items
 
 The new text is prepared in a background thread at session start, so it is usually ready
@@ -11,8 +11,10 @@ by the time the learner reaches it.
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import threading
+from datetime import date
 from typing import Callable
 
 from . import generator, srs
@@ -74,10 +76,59 @@ def prepare_text(conn: sqlite3.Connection, writer_factory: Callable[[], Writer],
 # Session sizes by length. The extra time goes where it helps most: more cards and more drills,
 # keeping the four strands roughly balanced. 'practice' = rotating formats in the vocab step.
 SIZES = {
-    20: {"review": 40, "practice": 2, "drills": 8},
-    30: {"review": 60, "practice": 3, "drills": 12},
-    40: {"review": 80, "practice": 3, "drills": 16},
+    20: {"review": 40, "practice": 2, "drills": 5},
+    30: {"review": 60, "practice": 3, "drills": 6},
+    40: {"review": 80, "practice": 3, "drills": 8},
 }
+
+# Today's focus rotates by day: the lesson's grammar (the point practised least lately, so the lesson's points
+# are worked through in turn), a writing task (least-used task of the lesson), then review (the grammar the
+# learner gets wrong most, else an earlier point not practised lately). Drill items rotate too (unseen first).
+FOCUS_CYCLE = ("grammar", "write", "review")
+
+
+def _recent_attempts(conn: sqlite3.Connection, code: str) -> int:
+    return conn.execute("""SELECT COUNT(*) FROM drill_attempt a JOIN drill_item i ON i.id = a.item_id
+                           WHERE i.grammar_code = ? AND a.ts >= datetime('now', '-14 days')""", (code,)).fetchone()[0]
+
+
+def _accuracy(conn: sqlite3.Connection, code: str) -> float:
+    r = conn.execute("""SELECT AVG(a.correct) FROM drill_attempt a JOIN drill_item i ON i.id = a.item_id
+                        WHERE i.grammar_code = ?""", (code,)).fetchone()[0]
+    return 1.0 if r is None else r
+
+
+def _has_items(conn: sqlite3.Connection, code: str) -> bool:
+    return conn.execute("SELECT 1 FROM drill_item WHERE grammar_code = ? LIMIT 1", (code,)).fetchone() is not None
+
+
+def focus_step(conn: sqlite3.Connection, n: int, day: str | None = None) -> dict:
+    day = day or conn.execute("SELECT date('now', 'localtime')").fetchone()[0]
+    kind = FOCUS_CYCLE[date.fromisoformat(day).toordinal() % len(FOCUS_CYCLE)]
+    if kind == "write":
+        return {"kind": "write", "label": "Schreiben", "focus": "write"}
+    raw = conn.execute("""SELECT l.grammar_points FROM lesson l
+                          WHERE l.number = (SELECT current_lesson FROM settings WHERE id = 1)""").fetchone()
+    lesson_codes = [c for c in (json.loads(raw[0]) if raw and raw[0] else []) if _has_items(conn, c)]
+    name = lambda c: conn.execute("SELECT name FROM grammar_point WHERE code = ?", (c,)).fetchone()[0]
+    code = None
+    if kind == "grammar" and lesson_codes:
+        code = min(lesson_codes, key=lambda c: (_recent_attempts(conn, c), lesson_codes.index(c)))
+    if kind == "review" or code is None:
+        kind = "review"
+        unlocked = {r[0] for r in conn.execute("SELECT code FROM grammar_point WHERE unlocked = 1")}
+        errs = [r[0] for r in conn.execute("""SELECT grammar_code FROM error_log WHERE grammar_code IS NOT NULL
+                                              GROUP BY grammar_code ORDER BY SUM(count) DESC""")]
+        code = next((c for c in errs if c in unlocked and _has_items(conn, c)), None)
+        if code is None:
+            earlier = [c for c in sorted(unlocked) if c not in lesson_codes and _has_items(conn, c)]
+            code = min(earlier, key=lambda c: _recent_attempts(conn, c), default=None)
+        if code is None and lesson_codes:          # nothing earlier to review yet: the lesson point you miss most
+            code = min(lesson_codes, key=lambda c: _accuracy(conn, c))
+    if code is None:
+        return {"kind": "drill", "label": "Grammatik", "n": n, "focus": kind}
+    label = "Grammatik" if kind == "grammar" else "Wiederholung"
+    return {"kind": "drill", "label": label, "n": n, "code": code, "topic": name(code), "focus": kind}
 
 
 def size_for(minutes: int) -> tuple[int, dict]:
@@ -99,8 +150,7 @@ def plan(conn: sqlite3.Connection, mode: str = "full") -> dict:
         steps += [
             # new words arrive in the text; the vocab step right after practises them on the ladder
             {"kind": "text", "label": "Neuer Text", "new_words": srs.new_word_room(conn)},
+            focus_step(conn, size["drills"]),
             {"kind": "review", "label": "Wortschatz", "limit": size["review"], "due": due, "practice": True},
-            {"kind": "drill", "label": "Grammatik", "n": size["drills"]},
-            {"kind": "write", "label": "Schreiben"},
         ]
     return {"mode": mode, "minutes": minutes if mode == "full" else 5, "steps": steps, **text_status(conn)}

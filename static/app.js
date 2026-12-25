@@ -1689,7 +1689,7 @@ async function viewSession(mode) {
       if (!textId) { steps.splice(i, 1); return run(); } // no text today: go on with the words
       return viewText(textId, { onDone: next });
     }
-    if (st.kind === "drill") return viewDrill(null, { n: st.n, onDone: next });
+    if (st.kind === "drill") return viewDrill(st.code || null, { n: st.n, onDone: next });
     if (st.kind === "write") return viewWrite({ onDone: next });
     next();
   };
