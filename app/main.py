@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-from . import artikel, drills, export, generator, ladder, optimize, practice, progress, session, speaking, srs, tts, writing  # noqa: E402
+from . import artikel, comprehension, drills, export, generator, ladder, optimize, practice, progress, session, speaking, srs, tts, writing  # noqa: E402
 from . import progress as progress_mod  # noqa: E402  (get_lesson has a local named 'progress')
 from .db import connect, row_to_dict, rows_to_dicts, transaction  # noqa: E402
 from .llm import GenerationError, LLMUnavailable, Writer, default_writer  # noqa: E402
@@ -385,7 +385,13 @@ def check_question(question_id: int, body: QuestionAnswer, db: sqlite3.Connectio
     if q is None:
         raise HTTPException(404, f"Question {question_id} not found")
     if q["type"] == "short_answer":
-        return {"correct": None, "answer": q["answer"]}  # learner compares with the model answer
+        if not body.answer.strip():
+            return {"correct": None, "answer": q["answer"]}             # "Lösung zeigen" without an answer
+        try:
+            writer = app.dependency_overrides.get(get_writer, get_writer)()
+            return comprehension.check_short_answer(db, writer, q, body.answer)
+        except (LLMUnavailable, GenerationError, ValueError) as e:       # no Claude: still show the model answer
+            return {"correct": None, "answer": q["answer"], "error": str(e)}
     norm = lambda s: s.strip().lower().rstrip(".!")
     return {"correct": norm(body.answer) == norm(q["answer"]), "answer": q["answer"]}
 

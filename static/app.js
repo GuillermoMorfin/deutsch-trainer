@@ -358,6 +358,29 @@ function viewPractice() {
   });
 }
 
+// Typed answers to text questions: Claude checks content and German separately and explains in English;
+// any correct wording counts. Without an answer (or without Claude) it shows the model answer.
+async function checkShortAnswer(box, qid, fb, btn) {
+  const answer = box.querySelector("textarea").value;
+  btn.disabled = true; btn.textContent = answer.trim() ? "Claude prüft…" : "…";
+  let r;
+  try { r = await api(`/questions/${qid}/check`, { method: "POST", body: { answer } }); }
+  catch (e) { btn.disabled = false; btn.textContent = "Prüfen"; fb.hidden = false; fb.textContent = e.message; return; }
+  btn.disabled = false; btn.textContent = "Nochmal prüfen";
+  fb.hidden = false;
+  if (r.feedback === undefined) {
+    fb.className = "small q-feedback";
+    fb.innerHTML = `${r.error ? `<span class="muted">Prüfen geht gerade nicht. </span>` : ""}Mögliche Antwort: ${esc(r.answer)}`;
+    return;
+  }
+  const changed = r.corrected && r.corrected.trim() !== answer.trim();
+  fb.className = `small q-feedback feedback ${r.content_ok ? "ok" : "bad"}`;
+  fb.innerHTML = `<strong>${r.content_ok ? (r.grammar_ok ? "✓ Richtig!" : "✓ Inhalt richtig, kleine Fehler") : "✗ Nicht ganz"}</strong>
+    <div>${esc(r.feedback)}</div>
+    ${changed ? `<div class="diff">Korrigiert: ${diffHTML(answer, r.corrected, true)}</div>` : ""}
+    <div class="muted">Andere mögliche Antwort: ${esc(r.answer)}</div>`;
+}
+
 // ---- der/die/das: sudden death by topic ------------------------------------------------------
 // English meaning on top, the noun below, three article buttons. One wrong answer ends the run. A word comes back
 // a few cards later until it was right 3 times (over all runs); then it counts as known and can appear in texts.
@@ -1264,7 +1287,7 @@ async function viewText(id, opts = {}) {
         <p><strong>${n + 1}.</strong> ${esc(q.prompt)}</p>
         ${q.type === "short_answer"
           ? `<textarea rows="2" lang="de" spellcheck="false" placeholder="Antwort auf Deutsch…"></textarea>
-             <button class="btn secondary check">Lösung zeigen</button>`
+             <button class="btn secondary check">Prüfen</button>`
           : `<div class="options">${q.options.map((o) => `<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
         <p class="small q-feedback" hidden></p>
       </div>`).join("")}
@@ -1280,11 +1303,7 @@ async function viewText(id, opts = {}) {
         fb.hidden = false;
         fb.textContent = r.correct ? "Richtig!" : `Richtig wäre: ${r.answer}`;
       }));
-      box.querySelector(".check")?.addEventListener("click", async () => {
-        const r = await api(`/questions/${qid}/check`, { method: "POST", body: { answer: box.querySelector("textarea").value } });
-        fb.hidden = false;
-        fb.textContent = `Mögliche Antwort: ${r.answer}`;
-      });
+      box.querySelector(".check")?.addEventListener("click", (e) => checkShortAnswer(box, qid, fb, e.currentTarget));
     });
     $q.querySelector("#finish").addEventListener("click", async (e2) => {
       e2.target.disabled = true;
@@ -1988,7 +2007,7 @@ async function viewListenTask(id) {
         <p><strong>${n + 1}.</strong> ${esc(q.prompt)}</p>
         ${q.type === "short_answer"
           ? `<textarea rows="2" lang="de" spellcheck="false" placeholder="Antwort auf Deutsch…"></textarea>
-             <button class="btn secondary check">Lösung zeigen</button>`
+             <button class="btn secondary check">Prüfen</button>`
           : `<div class="options">${q.options.map((op) => `<button class="opt" data-a="${esc(op)}">${esc(op)}</button>`).join("")}</div>`}
         <p class="small q-feedback" hidden></p>
       </div>`).join("")}
@@ -2006,10 +2025,7 @@ async function viewListenTask(id) {
         if (!r.correct) box.querySelectorAll(".opt").forEach((o) => { if (o.dataset.a === r.answer) o.classList.add("right"); });
         fb.hidden = false; fb.textContent = r.correct ? "Richtig!" : `Richtig wäre: ${r.answer}`;
       }));
-      box.querySelector(".check")?.addEventListener("click", async () => {
-        const r = await api(`/questions/${qid}/check`, { method: "POST", body: { answer: box.querySelector("textarea").value } });
-        fb.hidden = false; fb.textContent = `Mögliche Antwort: ${r.answer}`;
-      });
+      box.querySelector(".check")?.addEventListener("click", (e) => checkShortAnswer(box, qid, fb, e.currentTarget));
     });
     sync();
     $finish.addEventListener("click", async () => {

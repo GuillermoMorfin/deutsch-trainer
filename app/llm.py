@@ -107,6 +107,13 @@ class WritingFeedback(BaseModel):
     praise: str = Field(description="One short, specific, encouraging sentence in simple German")
 
 
+class AnswerFeedback(BaseModel):
+    content_ok: bool = Field(description="True if the answer is correct about the text (any correct wording counts)")
+    grammar_ok: bool = Field(description="True if the German has no real errors")
+    corrected: str = Field(description="The learner's own answer with only the necessary fixes (same words, same idea)")
+    feedback: str = Field(description="1-2 short English sentences: is it right, and the main mistake with its rule")
+
+
 class SpeakingSetModel(BaseModel):
     topic: str = Field(description="Short German title of today's conversation situation (3-6 words)")
     focus: str = Field(description="One English sentence: what to practise today (situation + grammar)")
@@ -126,6 +133,7 @@ class Writer(Protocol):
     def drills(self, system: str, prompt: str) -> list[DrillItemModel]: ...
     def feedback(self, system: str, prompt: str) -> WritingFeedback: ...
     def speaking(self, system: str, prompt: str) -> SpeakingSetModel: ...
+    def answer_check(self, system: str, prompt: str) -> AnswerFeedback: ...
 
 
 # ---- Claude implementation -----------------------------------------------------------
@@ -178,6 +186,9 @@ class ClaudeWriter:
 
     def speaking(self, system: str, prompt: str) -> SpeakingSetModel:
         return self._parse_gen(system, prompt, SpeakingSetModel)
+
+    def answer_check(self, system: str, prompt: str) -> AnswerFeedback:
+        return self._parse_gen(system, prompt, AnswerFeedback)
 
     def gloss(self, prompt: str) -> list[Gloss]:
         try:
@@ -255,6 +266,10 @@ class ClaudeCodeWriter:
     def speaking(self, system: str, prompt: str) -> SpeakingSetModel:
         data = self._run(prompt, SpeakingSetModel.model_json_schema(), model=CC_GEN_MODEL, system=system)
         return SpeakingSetModel.model_validate(data)
+
+    def answer_check(self, system: str, prompt: str) -> AnswerFeedback:     # short and checkable: haiku
+        data = self._run(prompt, AnswerFeedback.model_json_schema(), model=CC_QUESTION_MODEL, system=system)
+        return AnswerFeedback.model_validate(data)
 
     def gloss(self, prompt: str) -> list[Gloss]:
         try:

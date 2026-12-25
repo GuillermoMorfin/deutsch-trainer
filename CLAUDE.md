@@ -57,6 +57,8 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
 - Texts must practise the lesson's grammar: `verifier.grammar_presence` detects each lesson point and the
   generator repairs drafts that miss it; 6 target words per text; words of unlocked grammar points
   (`GRAMMAR_WORDS`) and places/people from personal.json count as known.
+- Typed answers to text questions (`app/comprehension.py`, haiku): content and German judged separately, any correct
+  wording counts, English feedback + minimal correction of the learner's own answer; no Claude → model answer.
 - `progress.lesson_check` = the plan's per-lesson ingredients (texts read ≥ 3, words met, words known ≥ 80 %,
   grammar drilled, writing tasks); next lesson is suggested only when ready.
 - Everyday deck (`app/seed/everyday.txt`, lemma.deck = 'alltag'): starts as a multiple-choice *check*;
