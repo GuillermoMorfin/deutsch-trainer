@@ -34,10 +34,11 @@ def conn(tmp_path):
     return c
 
 
-def test_every_lesson_has_three_prompts():
+def test_every_lesson_has_varied_prompts():
     for n in range(1, 13):
         ps = writing.prompts_for(n)
-        assert len(ps) == 3 and all(p["de"] and p["en"] for p in ps)
+        assert len(ps) >= 8 and all(p["de"] and p["en"] for p in ps)
+        assert len({p["de"] for p in ps}) == len(ps)
 
 
 def test_prompt_rotation_prefers_unused_tasks(conn):

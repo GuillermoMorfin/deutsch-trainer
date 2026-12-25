@@ -52,7 +52,7 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
 - Drills never show their answer before you answer: `drills.leaks()` (answer in hint or brackets, rewrite giving
   the forms to produce, order hint listing the words). Leaking items are skipped, rejected when generated, and
   the seed bank is tested. Give base forms in brackets: '(der Hund)', never '(den Hund)'.
-- `app/writing.py`: tasks in `app/seed/writing_prompts.json`; feedback capped at 3 corrections; codes are
+- `app/writing.py`: tasks in `app/seed/writing_prompts.json` (8-17 per lesson, each a different format: message, alibi, review, story continuation, two truths one lie, complaint, ad…; least used first); feedback capped at 3 corrections; codes are
   validated against grammar_point; a word error makes that word's produce card due now.
 - Texts must practise the lesson's grammar: `verifier.grammar_presence` detects each lesson point and the
   generator repairs drafts that miss it; 6 target words per text; words of unlocked grammar points

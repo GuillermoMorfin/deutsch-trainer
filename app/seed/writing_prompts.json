@@ -1,5 +1,5 @@
 {
- "_comment": "Short writing tasks per lesson (written for this app, not from the book).",
+ "_comment": "Short writing tasks per lesson (written for this app, not from the book). Vary format + situation; en only for new ones.",
  "prompts": {
   "1": [
    {
@@ -16,6 +16,62 @@
     "de": "Wie war deine Kindheit? Was hattest du? Was war schön?",
     "es": "¿Cómo fue tu infancia? ¿Qué tenías? ¿Qué era bonito?",
     "en": "What was your childhood like? What did you have? What was nice?"
+   },
+   {
+    "de": "WhatsApp an Marco: Du warst gestern nicht beim Lauftreff. Was ist passiert? Erklär es ihm.",
+    "en": "WhatsApp to Marco: you missed running club yesterday. What happened? Explain (Perfekt)."
+   },
+   {
+    "de": "Die Polizei fragt: „Was haben Sie letzten Freitag zwischen 18 und 22 Uhr gemacht?“ Schreib dein Alibi.",
+    "en": "The police ask what you did last Friday 6–10 pm. Write your alibi in the Perfekt."
+   },
+   {
+    "de": "Postkarte aus dem Urlaub: Wo bist du? Was hast du schon gemacht? Wie war das Essen?",
+    "en": "Postcard from a holiday: where are you, what have you done so far, how was the food (war)?"
+   },
+   {
+    "de": "Schreib weiter: „Gestern Abend hat es an meiner Tür geklingelt. Ich habe die Tür aufgemacht und …“",
+    "en": "Continue the story in the Perfekt: someone rang your doorbell last night…"
+   },
+   {
+    "de": "Zwei Wahrheiten, eine Lüge: Schreib drei Sätze über letztes Jahr. Einer ist falsch!",
+    "en": "Two truths, one lie: three sentences about last year (Perfekt / war / hatte). One is false."
+   },
+   {
+    "de": "Restaurant-Bewertung: Du warst letzte Woche in einem Restaurant in Mitte. Was hast du gegessen? Wie war es?",
+    "en": "Review a restaurant you visited last week: what did you eat, how was it?"
+   },
+   {
+    "de": "E-Mail an deinen Vermieter: Letzte Woche hatte deine Wohnung ein Problem. Was ist passiert?",
+    "en": "Email your landlord: last week your flat had a problem (heating, water…). What happened?"
+   },
+   {
+    "de": "Fundbüro: Du hast gestern in der U-Bahn deine Tasche verloren. Wann und wo? Was war drin?",
+    "en": "Lost property office: you lost your bag on the U-Bahn yesterday. When, where, what was in it?"
+   },
+   {
+    "de": "Ein peinlicher Moment: Was ist passiert? Wer war dabei? Was hast du dann gemacht?",
+    "en": "An embarrassing moment: what happened, who was there, what did you do next?"
+   },
+   {
+    "de": "Lauf-Bericht für deine Freunde: Wie weit bist du letzten Sonntag gelaufen? Wie war das Wetter?",
+    "en": "Running report for friends: how far did you run last Sunday? How was the weather? (sein + gelaufen)"
+   },
+   {
+    "de": "Jeden Tag, letzte Woche, nächste Woche: Was machst du jeden Morgen? Was war letzte Woche anders? Was planst du nächste Woche?",
+    "en": "Use jeden / letzte / nächste: your usual morning, what was different last week, your plan for next week."
+   },
+   {
+    "de": "Ein Journalist fragt: „Wie war Ihr erstes Jahr in Berlin?“ Antworte in 3–4 Sätzen.",
+    "en": "A journalist asks about your first year in Berlin. Answer in 3–4 sentences (war, hatte, Perfekt)."
+   },
+   {
+    "de": "Dein Handy erzählt: Was hat es letzten Samstag mit dir erlebt? Schreib aus seiner Sicht.",
+    "en": "Your phone tells the story of last Saturday with you, from its point of view (Perfekt)."
+   },
+   {
+    "de": "Dein erster Tag an der ESMT: Wer war da? Was hast du gemacht? Wie warst du?",
+    "en": "Your first day at ESMT: who was there, what did you do, how did you feel?"
    }
   ],
   "2": [
@@ -33,6 +89,30 @@
     "de": "Welche Arbeit findest du gut? Was ist ein Vorteil, was ist ein Nachteil?",
     "es": "¿Qué trabajo te parece bueno? ¿Una ventaja y una desventaja?",
     "en": "Which job do you think is good? One advantage and one disadvantage?"
+   },
+   {
+    "de": "Du kannst morgen nicht zur Arbeit kommen. Schreib deiner Chefin, warum. Benutz „weil“.",
+    "en": "Tell your boss why you can't come to work tomorrow (weil)."
+   },
+   {
+    "de": "Marco will Koch werden. Schreib ihm zwei Gründe dafür und einen dagegen.",
+    "en": "Marco wants to become a cook. Give him two reasons for and one against (weil)."
+   },
+   {
+    "de": "Was wolltest du als Kind werden? Und warum machst du das heute nicht?",
+    "en": "What did you want to be as a child, and why don't you do it today? (war + weil)"
+   },
+   {
+    "de": "Job-Porträt: Beschreib eine Person aus deinem Kiez (Bäcker, Busfahrerin …). Warum mag sie ihre Arbeit?",
+    "en": "Portrait a person from your neighbourhood: what's their job, why do they like it?"
+   },
+   {
+    "de": "Ein Freund mag nicht laufen. Erklär ihm, warum du Marathon läufst.",
+    "en": "A friend hates running. Explain why you run marathons (weil)."
+   },
+   {
+    "de": "Antwort auf eine Stellenanzeige: Warum möchtest du den Job? Schreib 3 Sätze.",
+    "en": "Reply to a job ad: why do you want the job? Three sentences."
    }
   ],
   "3": [
@@ -50,6 +130,30 @@
     "de": "Schreib Marco: Wie ist eure Umgebung? Gibt es einen Park, einen Fluss, Tiere?",
     "es": "Escríbele a Marco: ¿cómo es vuestro barrio? ¿Hay un parque, un río, animales?",
     "en": "Write to Marco: what is your neighbourhood like? Is there a park, a river, animals?"
+   },
+   {
+    "de": "Kleinanzeige: Ihr sucht eine Mitbewohnerin für eure WG. Beschreib eure Wohnung.",
+    "en": "Flat-share ad: describe your flat to find a new flatmate (unser/euer)."
+   },
+   {
+    "de": "E-Mail an die Hausverwaltung: Unsere Heizung ist kaputt. Was ist passiert? Was braucht ihr?",
+    "en": "Email the property management: our heating is broken. What happened, what do you need?"
+   },
+   {
+    "de": "Umzugschaos: Was ist beim Umzug passiert? Wo sind eure Sachen jetzt?",
+    "en": "Moving-day chaos: what happened during the move? Where are your things now? (Perfekt + unser)"
+   },
+   {
+    "de": "Freunde sind umgezogen. Schreib ihnen 3 Fragen: Wie ist eure Wohnung? …",
+    "en": "Friends have moved. Write them three questions about their new place (euer/eure)."
+   },
+   {
+    "de": "Beschreib die Wohnung von Freunden: Was ist toll an ihrer Wohnung? Was nicht?",
+    "en": "Describe friends' flat: what's great about their place, what isn't? (ihr/ihre)"
+   },
+   {
+    "de": "Nachricht an die neuen Nachbarn: Stell dich vor und lade sie zu einem Kaffee ein.",
+    "en": "Note for new neighbours: introduce yourself and invite them for coffee."
    }
   ],
   "4": [
@@ -67,6 +171,30 @@
     "de": "Erzähl von einem stressigen Tag. Benutz „deshalb“.",
     "es": "Cuenta un día estresante. Usa «deshalb».",
     "en": "Describe a stressful day. Use 'deshalb'."
+   },
+   {
+    "de": "Kettenreaktion: „Mein Wecker hat nicht geklingelt, deshalb …“ Schreib 4 Sätze, jeder mit „deshalb“.",
+    "en": "Chain reaction: your alarm didn't ring, therefore… four sentences, each with deshalb."
+   },
+   {
+    "de": "Notiz für die Kollegen: Der Drucker ist kaputt. Was sollen sie jetzt machen?",
+    "en": "Note to colleagues: the printer is broken. What should they do now? (deshalb)"
+   },
+   {
+    "de": "Homeoffice oder Büro? Was ist dein Favorit? Erklär es mit „deshalb“.",
+    "en": "Home office or office? Explain your favourite with deshalb."
+   },
+   {
+    "de": "Drei Regeln für euer Büro: Welche Regeln? Warum?",
+    "en": "Three rules for your office and why (deshalb / weil)."
+   },
+   {
+    "de": "Dein Arbeitstag gestern war furchtbar. Was ist passiert?",
+    "en": "Yesterday's workday was awful. What happened? (Perfekt + deshalb)"
+   },
+   {
+    "de": "Du kommst zu spät zum Meeting. Schreib eine kurze Nachricht an dein Team.",
+    "en": "You're late for a meeting. Write a short message to your team."
    }
   ],
   "5": [
@@ -84,6 +212,26 @@
     "de": "Ein Freund hat keine Lust auf eine Party. Überrede ihn!",
     "es": "Un amigo no tiene ganas de ir a una fiesta. ¡Convéncelo!",
     "en": "A friend doesn't feel like going to a party. Convince them!"
+   },
+   {
+    "de": "Ankündigung: Ein Lauftreff im Tiergarten. Von wann bis wann? Wo trefft ihr euch? Wie kommt man zum Treffpunkt?",
+    "en": "Announce a running meetup: from when to when, where, how to get to the meeting point."
+   },
+   {
+    "de": "Bewertung: Du warst auf einem Festival. Wie war es? Worüber hast du dich gefreut, worüber geärgert?",
+    "en": "Review a festival you went to: what did you enjoy, what annoyed you? (über + Akk)"
+   },
+   {
+    "de": "Interview: Schreib 3 Fragen mit „seit“ an einen Freund und seine Antworten.",
+    "en": "Write three questions with seit to a friend, plus his answers."
+   },
+   {
+    "de": "Einladung zu deinem Geburtstag: Wann (von … bis)? Wo? Wie kommt man zum Ort?",
+    "en": "Birthday invitation: when (von … bis), where, how to get there."
+   },
+   {
+    "de": "Eine Rednerin hat an der ESMT gesprochen. Worüber? Wie war der Vortrag?",
+    "en": "A speaker came to ESMT. What did she talk about? How was it?"
    }
   ],
   "6": [
@@ -101,6 +249,26 @@
     "de": "Eine Freundin möchte mit Sport anfangen. Gib ihr zwei Tipps.",
     "es": "Una amiga quiere empezar a hacer deporte. Dale dos consejos.",
     "en": "A friend wants to start doing sport. Give her two pieces of advice."
+   },
+   {
+    "de": "Ratgeber-Kolumne: Ein Leser schreibt: „Ich bin immer müde.“ Gib ihm 3 Tipps.",
+    "en": "Advice column: a reader is always tired. Give three tips (du solltest / du könntest)."
+   },
+   {
+    "de": "Marco will einen Marathon laufen, aber er trainiert nie. Schreib ihm.",
+    "en": "Marco wants to run a marathon but never trains. Write him advice."
+   },
+   {
+    "de": "Forum: „Wie kann man im Berliner Winter fit bleiben?“ Schreib eine Antwort.",
+    "en": "Forum: how can you stay fit in a Berlin winter? Write a reply (man könnte / man sollte)."
+   },
+   {
+    "de": "Brief an dich vor fünf Jahren: Was solltest du anders machen?",
+    "en": "Letter to yourself five years ago: what should you do differently?"
+   },
+   {
+    "de": "Dein Trainingsplan für nächste Woche: Was machst du jeden Tag? Was solltest du nicht vergessen?",
+    "en": "Your training plan for next week (jeden / nächste + solltest)."
    }
   ],
   "7": [
@@ -118,6 +286,26 @@
     "de": "Was ist dein Lieblingsessen? Was hoffst du für das Wochenende? Benutz „dass“.",
     "es": "¿Cuál es tu comida favorita? ¿Qué esperas del fin de semana? Usa «dass».",
     "en": "What is your favourite food? What are you looking forward to at the weekend? Use 'dass'."
+   },
+   {
+    "de": "Beschwerde an den Lieferdienst: Das Essen war kalt und zu spät. Schreib eine kurze E-Mail.",
+    "en": "Complaint to the delivery service: the food was cold and late (ich finde, dass …)."
+   },
+   {
+    "de": "Online-Bewertung: Ich finde es toll, dass … Ich finde es schade, dass … Bewerte dein Lieblingsrestaurant.",
+    "en": "Review your favourite restaurant with dass-sentences."
+   },
+   {
+    "de": "Klatsch: Schreib Marco, was du gehört hast. „Hast du schon gehört, dass …?“",
+    "en": "Gossip: tell Marco what you heard (Hast du schon gehört, dass …?)."
+   },
+   {
+    "de": "Kochen oder bestellen? Was denkst du? Schreib 3 Sätze mit „dass“.",
+    "en": "Cook or order in? Your opinion in three dass-sentences."
+   },
+   {
+    "de": "Streit in der WG: Niemand putzt die Küche. Schreib eine Nachricht an deine Mitbewohner.",
+    "en": "Flat-share argument: nobody cleans the kitchen. Message your flatmates (dass)."
    }
   ],
   "8": [
@@ -135,6 +323,26 @@
     "de": "Wie ist deine Mittagspause an der Uni? Benutz „wenn“.",
     "es": "¿Cómo es tu pausa del mediodía en la uni? Usa «wenn».",
     "en": "What is your lunch break at uni like? Use 'wenn'."
+   },
+   {
+    "de": "Wenn ich Mittagspause habe, … Schreib 3 Sätze mit „wenn“.",
+    "en": "Three sentences about your lunch break with wenn."
+   },
+   {
+    "de": "Regeln für die Teeküche: Wenn …, dann … Schreib 3 Regeln.",
+    "en": "Rules for the office kitchen: three wenn-rules."
+   },
+   {
+    "de": "Was machst du, wenn es regnet? Wenn du Hunger hast? Wenn du müde bist?",
+    "en": "What do you do when it rains, when you're hungry, when you're tired? (wenn)"
+   },
+   {
+    "de": "Einladung zum Mittagessen mit Kollegen: Wann, wo? Bitte um Anmeldung!",
+    "en": "Invite colleagues to lunch; ask them to sign up (Einladung, Anmeldung)."
+   },
+   {
+    "de": "Bewertung der Kantine: Wie ist das Essen? Was ist deine Meinung?",
+    "en": "Review the canteen: how's the food? Your opinion (-ung nouns welcome)."
    }
   ],
   "9": [
@@ -152,6 +360,26 @@
     "de": "Du ziehst um. Wohin stellst, legst und hängst du deine Sachen?",
     "es": "Te mudas. ¿Dónde pones y cuelgas tus cosas?",
     "en": "You are moving. Where do you put and hang your things?"
+   },
+   {
+    "de": "Dein Zimmer ist ein Chaos. Was liegt wo? Was steht wo? Beschreib es.",
+    "en": "Your room is a mess. Describe what lies/stands where (Dativ)."
+   },
+   {
+    "de": "Nachricht an deinen Mitbewohner: Bitte stell … in den Kühlschrank, häng … an die Wand.",
+    "en": "Message your flatmate: please put things in the right places (Akkusativ)."
+   },
+   {
+    "de": "Wo ist dein Schlüssel? Wohin hast du ihn gelegt? Erzähl deine Suche.",
+    "en": "Where is your key? Where did you put it? Tell the story of your search."
+   },
+   {
+    "de": "Eine neue Gewohnheit: Was hast du geändert? Wie war es früher, wie ist es jetzt?",
+    "en": "A new habit: what did you change? How was it before, how is it now?"
+   },
+   {
+    "de": "Du richtest deine Wohnung ein: Wohin stellst du das Sofa, den Tisch, die Lampe?",
+    "en": "Furnishing your flat: where do you put the sofa, table, lamp? (Wohin + Akk)"
    }
   ],
   "10": [
@@ -169,6 +397,26 @@
     "de": "Erzähl von einem Stau oder einem Problem mit dem Bus.",
     "es": "Cuenta un atasco o un problema con el autobús.",
     "en": "Tell about a traffic jam or a problem with the bus."
+   },
+   {
+    "de": "Wegbeschreibung: Wie kommt man von deiner Wohnung zur ESMT?",
+    "en": "Directions: how do you get from your flat to ESMT? (von / zu + Dativ)"
+   },
+   {
+    "de": "Fahrrad oder U-Bahn? Beschreib deinen Weg zur Arbeit oder zur Uni.",
+    "en": "Bike or U-Bahn? Describe your way to work or uni."
+   },
+   {
+    "de": "Nachricht: Du bist gerade beim Arzt und kommst später zu Marco. Schreib ihm.",
+    "en": "Message Marco: you're at the doctor and will come to his place later (bei / zu)."
+   },
+   {
+    "de": "Ein Problem mit der S-Bahn: Was ist heute passiert?",
+    "en": "A problem with the S-Bahn: what happened today? (Perfekt)"
+   },
+   {
+    "de": "Ein Tourist fragt dich nach dem Weg zum Brandenburger Tor. Antworte.",
+    "en": "A tourist asks the way to the Brandenburger Tor. Answer."
    }
   ],
   "11": [
@@ -186,6 +434,26 @@
     "de": "Was packst du in den Koffer für eine Wanderung?",
     "es": "¿Qué metes en la maleta para una excursión?",
     "en": "What do you pack in your suitcase for a trip?"
+   },
+   {
+    "de": "Traumurlaub: Wenn ich Zeit hätte, … Wo wärst du jetzt gern?",
+    "en": "Dream holiday: if you had time… where would you like to be? (hätte / wäre)"
+   },
+   {
+    "de": "Urlaubsplanung mit Marco: Was hättest du gern? Was wäre schön?",
+    "en": "Plan a trip with Marco: what would you like, what would be nice?"
+   },
+   {
+    "de": "Hotel-Bewertung: Was war gut? Was wäre besser?",
+    "en": "Hotel review: what was good, what would be better?"
+   },
+   {
+    "de": "Du hast drei Wünsche für deine nächste Reise. Welche?",
+    "en": "Three wishes for your next trip (Ich hätte gern … / Es wäre toll, …)."
+   },
+   {
+    "de": "Postkarte: Das Wetter ist schlecht. Wo wärst du lieber?",
+    "en": "Postcard: the weather is bad. Where would you rather be?"
    }
   ],
   "12": [
@@ -203,6 +471,26 @@
     "de": "Ein Freund macht ein freiwilliges Jahr und ist nervös. Mach ihm Mut!",
     "es": "Un amigo hace un año de voluntariado y está nervioso. ¡Anímalo!",
     "en": "A friend is doing a voluntary year and is nervous. Cheer them up!"
+   },
+   {
+    "de": "E-Mail an eine Organisation: Du möchtest ein Freiwilliges Jahr machen. Frag, ob/wann/wo …",
+    "en": "Email an organisation about a voluntary year: ask whether / when / where … (indirect questions)."
+   },
+   {
+    "de": "Ein Freund war ein Jahr im Ausland. Was möchtest du wissen? „Ich möchte wissen, …“",
+    "en": "A friend spent a year abroad. What do you want to know? (indirect questions)"
+   },
+   {
+    "de": "Am Telefon beim Bürgeramt: Was fragst du? „Können Sie mir sagen, …?“",
+    "en": "On the phone with the Bürgeramt: ask your questions politely."
+   },
+   {
+    "de": "Wohnungsbesichtigung: Schreib 3 höfliche Fragen an die Vermieterin.",
+    "en": "Flat viewing: three polite indirect questions to the landlady."
+   },
+   {
+    "de": "Du weißt nicht, wie der Kurs funktioniert. Schreib deiner Lehrerin eine Nachricht.",
+    "en": "You don't know how the course works. Write your teacher a message (indirect questions)."
    }
   ]
  }
