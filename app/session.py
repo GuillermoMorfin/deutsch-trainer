@@ -153,4 +153,10 @@ def plan(conn: sqlite3.Connection, mode: str = "full") -> dict:
             focus_step(conn, size["drills"]),
             {"kind": "review", "label": "Wortschatz", "limit": size["review"], "due": due, "practice": True},
         ]
+    # steps already done today (inside or outside the session) are marked, so "Session fortsetzen" goes on from
+    # the first open step: the learner once read a text from Lesen and never got to the writing step
+    from .progress import done_today
+    done = done_today(conn)
+    for st in steps:
+        st["done"] = bool(done.get(st["kind"], False))
     return {"mode": mode, "minutes": minutes if mode == "full" else 5, "steps": steps, **text_status(conn)}

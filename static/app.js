@@ -116,15 +116,15 @@ function grammarHTML(g) {
 // ---- views -----------------------------------------------------------------
 
 async function viewHome() {
-  const [o, p] = await Promise.all([api("/overview"), api("/progress")]);
+  const [o, p, sp] = await Promise.all([api("/overview"), api("/progress"), api("/session/plan?mode=full")]);
   const errors = p.top_errors.filter((e) => e.grammar_code);
   const l = o.current_lesson;
-  const d = p.done_today;
+  const d = Object.fromEntries(sp.steps.map((st) => [st.kind, st.done]));
   const minutes = o.settings.session_minutes;
-  const steps = [["warmup", "Aufwärmen", "sun"], ["review", "Wortschatz", "cards"], ["text", "Lesen", "book"],
-    ["drill", "Grammatik", "puzzle"], ["write", "Schreiben", "pen"]];
+  const ICON = { warmup: "sun", text: "book", drill: "puzzle", write: "pen", review: "cards" };
+  const steps = sp.steps.map((st) => [st.kind, st.kind === "text" ? "Lesen" : st.label, ICON[st.kind] || "sparkle"]);
   const doneCount = steps.filter(([k]) => d[k]).length;
-  const allDone = steps.every(([k]) => d[k] || k === "warmup");
+  const allDone = steps.every(([k]) => d[k]);
   $app.innerHTML = `
     <header class="home-head">
       <div><p class="eyebrow">${esc(today())}</p><h1>Dein Deutsch heute</h1></div>
@@ -1658,17 +1658,19 @@ async function viewSession(mode) {
   const plan = await api(`/session/plan?mode=${mode}`);
   if (mode === "full" && !plan.text_id) api("/session/prepare-text", { method: "POST" }).catch(() => {});
   const steps = plan.steps;
-  let i = 0, textId = null;
+  // continue where you are: skip steps already done today (all done → a full new round)
+  let i = steps.every((st) => st.done) ? 0 : steps.findIndex((st) => !st.done), textId = null;
+  const fresh = i === 0 && steps.every((st) => st.done);
   const started = Date.now();
 
   const renderBar = () => {
     $bar.hidden = false;
     $bar.innerHTML = `<div class="session-steps">${steps.map((st, n) =>
-      `<span class="step ${n < i ? "done" : n === i ? "on" : ""}">${n < i ? "✓ " : ""}${esc(st.label)}</span>`).join("")}
+      `<span class="step ${n === i ? "on" : n < i || st.done ? "done" : ""}">${n !== i && (n < i || st.done) ? "✓ " : ""}${esc(st.label)}</span>`).join("")}
       <button class="skip-step" title="Diesen Schritt überspringen">Überspringen ›</button></div>`;
     $bar.querySelector(".skip-step").addEventListener("click", () => { stopSpeaking(); keyHandler = null; next(); });
   };
-  const next = () => { i += 1; run(); };
+  const next = () => { i += 1; while (!fresh && i < steps.length && steps[i].done) i += 1; run(); };
 
   const waitForText = async () => {
     $app.innerHTML = `<div class="card hero"><p class="eyebrow">Neuer Text</p>

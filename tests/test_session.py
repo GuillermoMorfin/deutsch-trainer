@@ -75,7 +75,8 @@ def test_warmup_uses_a_text_read_before_today(conn):
     conn.execute("UPDATE reading_log SET ts = datetime('now', '-1 day')")
     conn.commit()
     p = session.plan(conn, "full")
-    assert p["steps"][0] == {"kind": "warmup", "label": "Aufwärmen", "text_id": r.text_id, "title": "Ein Tag mit Marco"}
+    assert p["steps"][0] == {"kind": "warmup", "label": "Aufwärmen", "text_id": r.text_id, "title": "Ein Tag mit Marco",
+                             "done": False}
 
 
 def test_reread_is_logged_separately(conn):
@@ -230,3 +231,13 @@ def test_review_targets_the_most_frequent_mistake(conn):
     conn.execute("INSERT INTO error_log (grammar_code, example, count, last_seen) VALUES ('KONJ_WEIL', 'weil ich habe', 9, datetime('now'))")
     conn.execute("UPDATE grammar_point SET unlocked = 1 WHERE code = 'KONJ_WEIL'")
     assert session.focus_step(conn, 6, _day_for("review").isoformat())["code"] == "KONJ_WEIL"
+
+
+def test_steps_done_outside_the_session_are_marked(conn):
+    lesson = conn.execute("SELECT id FROM lesson WHERE number = 1").fetchone()[0]
+    tid = conn.execute("""INSERT INTO text (lesson_id, title, body, annotations, coverage, target_lemma_ids, kind)
+                          VALUES (?, 'T', 'x', '[]', 1.0, '[]', 'read')""", (lesson,)).lastrowid
+    conn.execute("INSERT INTO reading_log (text_id, kind) VALUES (?, 'read')", (tid,))     # read from Lesen
+    steps = {s["kind"]: s["done"] for s in session.plan(conn, "full")["steps"]}
+    assert steps["text"] is True and steps["review"] is False
+    assert not any(v for k, v in steps.items() if k in ("drill", "write"))   # the focus step is still open
