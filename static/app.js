@@ -1585,7 +1585,8 @@ async function viewWrite(opts = {}) {
         <p class="eyebrow">Lektion ${current.lesson_number} · ${esc(current.theme)}</p>
         <h2 class="task">${esc(current.prompt)}</h2>
         <p class="small muted">${esc(current.prompt_help || "")}</p>
-        <div class="redemittel">${current.redemittel.map((r) => `<button class="chip-btn rm" type="button">${esc(r)}</button>`).join("")}</div>
+        <details class="small"><summary>Redemittel der Lektion</summary>
+          <div class="redemittel">${current.redemittel.map((r) => `<button class="chip-btn rm" type="button">${esc(r)}</button>`).join("")}</div></details>
         <button class="btn secondary small-btn" id="other">Andere Aufgabe</button>
       </div>
       <form id="write-form" class="card">
