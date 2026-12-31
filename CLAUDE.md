@@ -78,6 +78,11 @@ Spec: `docs/PLAN.md` (summary of the original plan). Build one phase at a time.
   English meaning on top; a word returns 4-7 cards later until right 3× (`article_stat`), then known (texts may use it)
   + review card in 30 days; ladder words untouched. Hints from `gender_rule` (compound last part, endings, -e, verb→das).
   Study screen first (`artikel.GENERAL_RULES` + the topic's words by article); 'Nochmal' skips it.
+- `app/verben.py` "Verben: alle Zeitformen": the tutor's 190-verb table (`app/seed/verben.txt`, table `verb_form`,
+  keyed by infinitive so 'sich fühlen' ≠ 'fühlen'), in the daily practice EVERY day (`practice.DAILY`, on top of the
+  rotation): 6 verbs (new ones in the tutor's order + 1 learned for review), study table first, then one Präteritum +
+  one Perfekt MC each. Distractors in code: gehte / gang / gehe, -te↔-ete, wrong aux, wrong Partizip ending
+  (`ALSO_RIGHT` keeps real alternatives like hängte out). 4 right = learned → known for texts (`artikel._mark_known`).
 - `app/speaking.py` (Sprechen): a plan for talking with the partner, no microphone or grading. A new plan every
   day per lesson (`speaking_set`): the seed (`app/seed/speaking.json`) first, then Claude Code writes one (new
   situation, lesson grammar, 2 recycled questions, verified lines, earlier sets passed in so nothing repeats);

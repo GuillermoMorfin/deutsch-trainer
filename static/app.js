@@ -494,7 +494,7 @@ function playGame(g, onDone) {
     if (total && correct / total >= 0.8) celebrate();
   };
   const head = (sub) => `<p class="eyebrow">${esc(g.title)}${sub ? ` · ${sub}` : ""}</p>`;
-  return ({ match: gameMatch, gender: gameGender, plural: gamePlural, perfekt: gamePerfekt, cloze: gameCloze }[g.kind])(g, head, doneCard);
+  return ({ match: gameMatch, gender: gameGender, plural: gamePlural, perfekt: gamePerfekt, cloze: gameCloze, verben: gameVerben }[g.kind])(g, head, doneCard);
 }
 
 // Match is survival: boards of 10 pairs; the first gets 60 s, each next one 5 s less. The run ends when time
@@ -581,7 +581,7 @@ function gameGender(g, head, doneCard) {
     (c, t) => [c >= t ? "Perfekt sortiert!" : "Sortiert!", `${t} Nomen · ${Math.round(t - c)} Fehlversuche`, c, t]);
 }
 
-function choiceRounds(g, head, doneCard, { render, sub, after }) {
+function choiceRounds(g, head, doneCard, { render, sub, after, onPick }) {
   let i = 0, right = 0;
   const rounds = g.rounds || g.items;
   const show = () => {
@@ -596,6 +596,7 @@ function choiceRounds(g, head, doneCard, { render, sub, after }) {
       if (answered) return; answered = true; keyHandler = null;
       const ok = b.dataset.a === r.answer;
       if (ok) right += 1;
+      onPick?.(r, ok);
       b.classList.add(ok ? "right" : "wrong");
       $app.querySelector(`.opt[data-a="${CSS.escape(r.answer)}"]`)?.classList.add("right");
       const fb = $app.querySelector(".feedback");
@@ -654,6 +655,42 @@ function gamePerfekt(g, head, doneCard) {
       <p class="flash-sentence">Perfekt: er ____</p></div>`,
     after: (r) => `<div class="small">er <b>${esc(r.answer)}</b> · ${esc(r.why)}</div>`,
   });
+}
+
+// Verben in allen Zeitformen (the tutor's list): study the day's verbs (Präsens · Präteritum · Perfekt), then one
+// Präteritum and one Perfekt question each. Distractors are typical mistakes (gehte, gang, habe gegangen).
+function verbFormsHTML(v) {
+  return `<span>${esc(v.praesens)}</span><span>${esc(v.praeteritum)}</span><span>${esc(v.perfekt)}</span>`;
+}
+
+function gameVerben(g, head, doneCard) {
+  const KIND = { weak: "regelmäßig", mixed: "gemischt", strong: "unregelmäßig" };
+  const dots = (v) => "●".repeat(v.correct) + "○".repeat(g.learn_at - v.correct);
+  $app.innerHTML = `${head("Erst lernen")}
+    <h2>Heute ${g.verbs.length} Verben</h2>
+    <p class="small muted">Aus deiner Liste: ${g.learned} von ${g.total} gelernt. Lies die drei Formen (ich),
+      danach fragt dich das Spiel nach Präteritum und Perfekt.</p>
+    <div class="card"><div class="verb-table">
+      <div class="verb-row verb-head"><span>Verb</span><span>Präsens</span><span>Präteritum</span><span>Perfekt</span></div>
+      ${g.verbs.map((v) => `<div class="verb-row">
+        <span><b>${esc(v.infinitive)}</b><span class="small muted">${esc(v.gloss)}</span>
+          <span class="small verb-kind ${v.kind}">${KIND[v.kind]}${v.review ? " · Wiederholung" : ""} <span class="artikel-dots">${dots(v)}</span></span></span>
+        ${verbFormsHTML(v)}</div>`).join("")}
+    </div>
+    <p class="small muted">Perfekt mit <b>sein</b>: Bewegung oder Veränderung (gehen, fahren, aufstehen, einschlafen) und
+      sein, bleiben, werden. Sonst <b>haben</b>.</p></div>
+    <button class="btn" id="go">Jetzt üben</button>`;
+  $app.querySelector("#go").addEventListener("click", () => choiceRounds(g, head, doneCard, {
+    render: (r) => `<div class="flash"><div class="flash-gloss">${esc(r.gloss)}</div>
+      <div class="flash-word">${esc(r.infinitive)}</div>
+      <p class="small muted">${r.tense}</p>
+      <p class="flash-sentence">${r.person === "es" ? "" : "ich "}____</p></div>`,
+    after: (r) => `<div class="small verb-forms">${verbFormsHTML({ praesens: r.forms[0], praeteritum: r.forms[1], perfekt: r.forms[2] })}</div>
+      <div class="small plural-why">${esc(r.why)}</div>`,
+    onPick: (r, ok) => api("/verben/answer", { method: "POST", body: { infinitive: r.infinitive, correct: ok } })
+      .then((x) => { if (x.learned_now) toast(`${r.infinitive}: gelernt!`); }).catch(() => {}),
+  }));
+  window.scrollTo(0, 0);
 }
 
 function gameCloze(g, head, doneCard) {

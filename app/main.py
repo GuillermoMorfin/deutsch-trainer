@@ -707,6 +707,21 @@ def artikel_run(body: ArtikelRun, db: sqlite3.Connection = Depends(get_db)):
         return artikel.finish_run(db, body.category, body.streak)
 
 
+class VerbAnswer(BaseModel):
+    infinitive: str = Field(max_length=60)
+    correct: bool
+
+
+@app.post("/api/verben/answer")
+def verben_answer(body: VerbAnswer, db: sqlite3.Connection = Depends(get_db)):
+    from . import verben
+    try:
+        with transaction(db):
+            return verben.answer(db, body.infinitive, body.correct)
+    except KeyError:
+        raise HTTPException(404, "Unbekanntes Verb")
+
+
 @app.get("/api/practice/today")
 def practice_today(db: sqlite3.Connection = Depends(get_db)):
     with transaction(db):
@@ -714,7 +729,7 @@ def practice_today(db: sqlite3.Connection = Depends(get_db)):
 
 
 class PracticeResult(BaseModel):
-    kind: Literal["match", "listen", "gender", "plural", "perfekt", "cloze"]
+    kind: Literal["match", "listen", "gender", "plural", "perfekt", "cloze", "verben"]
     correct: int = Field(ge=0, le=100)
     total: int = Field(ge=1, le=100)
 

@@ -261,3 +261,18 @@ CREATE TABLE IF NOT EXISTS article_run (
     streak    INTEGER NOT NULL,
     ts        TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Verb forms from the tutor's list (seed/verben.txt); quizzed daily in practice 'verben'.
+CREATE TABLE IF NOT EXISTS verb_form (
+    infinitive  TEXT PRIMARY KEY,                     -- 'sich fühlen' and 'fühlen' are separate rows
+    lemma_id    INTEGER NOT NULL REFERENCES lemma(id) ON DELETE CASCADE,
+    gloss_en    TEXT NOT NULL,
+    grp         TEXT NOT NULL,
+    ord         INTEGER NOT NULL,
+    praesens    TEXT NOT NULL,
+    praeteritum TEXT NOT NULL,
+    perfekt     TEXT NOT NULL,
+    correct     INTEGER NOT NULL DEFAULT 0,
+    wrong       INTEGER NOT NULL DEFAULT 0,
+    last_ts     TEXT
+);

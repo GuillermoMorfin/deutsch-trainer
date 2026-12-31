@@ -34,8 +34,10 @@ FORMATS = {
     "plural": "Der Plural",
     "perfekt": "Perfekt: hat oder ist?",
     "cloze": "Lücken im Text von gestern",
+    "verben": "Verben: alle Zeitformen",
 }
-ORDER = list(FORMATS)
+DAILY = ("verben",)                              # every day on top of the rotation (the tutor's verb list)
+ORDER = [k for k in FORMATS if k not in DAILY]
 
 _WORDS = """SELECT m.id, m.lemma, m.pos, m.article, m.plural, m.aux, m.partizip2, m.gloss_en, m.gloss_es, m.cognate, m.source, m.deck,
                    l.number AS lesson_number, l.theme, k.ladder_step
@@ -309,6 +311,10 @@ BUILDERS = {"match": build_match, "gender": build_gender, "plural": build_plural
 
 def build(conn: sqlite3.Connection, kind: str, seed: int | None = None) -> dict | None:
     rng = random.Random(seed)
+    if kind == "verben":
+        from . import verben
+        data = verben.build(conn, rng)
+        return {"kind": kind, "title": FORMATS[kind], **data} if data else None
     data = BUILDERS[kind](conn, rng, gloss_column(conn))
     return {"kind": kind, "title": FORMATS[kind], **data} if data else None
 
@@ -347,7 +353,7 @@ def formats_for_day(conn: sqlite3.Connection, day: str | None = None) -> list[st
 
 
 def today(conn: sqlite3.Connection, seed: int | None = None) -> dict:
-    kinds = formats_for_day(conn)
+    kinds = formats_for_day(conn) + list(DAILY)
     games = [g for k in kinds if (g := build(conn, k, seed=seed))]
     return {"day": _today(conn), "formats": kinds, "games": games}
 

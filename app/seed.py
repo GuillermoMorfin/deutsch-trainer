@@ -235,6 +235,46 @@ def seed_artikel(conn: sqlite3.Connection) -> int:
     return n
 
 
+def seed_verben(conn: sqlite3.Connection) -> int:
+    """The tutor's verb table (seed/verben.txt): Präsens, Präteritum, Perfekt per verb. Linked to an existing verb
+    lemma (reflexive 'sich' dropped) or added without a lesson; stats survive re-seeding."""
+    path = SEED_DIR / "verben.txt"
+    if not path.exists():
+        return 0
+    grp, order = None, 0
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("@"):
+            grp = line[1:].split(" ", 1)[0]
+            continue
+        inf, en, praes, praet, perf = [x.strip() for x in line.split("|")]
+        order += 1
+        base = inf.removeprefix("sich ").split(" ")[0]
+        words = perf.split()
+        aux = "sein" if {"bin", "ist"} & set(words) else "haben"
+        row = conn.execute("SELECT id FROM lemma WHERE lemma = ? AND pos = 'VERB' ORDER BY id LIMIT 1",
+                           (base if " " not in inf.removeprefix("sich ") else inf,)).fetchone()
+        if row is None and " " in inf.removeprefix("sich "):
+            row = conn.execute("SELECT id FROM lemma WHERE lemma = ? AND pos = 'VERB' ORDER BY id LIMIT 1",
+                               (base,)).fetchone()
+        if row is None:
+            row = (conn.execute("""INSERT INTO lemma (lemma, pos, aux, partizip2, gloss_en, source)
+                                   VALUES (?, 'VERB', ?, ?, ?, 'manual')""",
+                                (base, aux, words[-1], en)).lastrowid,)
+        else:
+            conn.execute("UPDATE lemma SET aux = COALESCE(aux, ?), partizip2 = COALESCE(partizip2, ?) WHERE id = ?",
+                         (aux, words[-1], row[0]))
+        conn.execute("""INSERT INTO verb_form (lemma_id, infinitive, gloss_en, grp, ord, praesens, praeteritum, perfekt)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(infinitive) DO UPDATE SET lemma_id = excluded.lemma_id,
+                          gloss_en = excluded.gloss_en, grp = excluded.grp, ord = excluded.ord,
+                          praesens = excluded.praesens, praeteritum = excluded.praeteritum, perfekt = excluded.perfekt""",
+                     (row[0], inf, en, grp, order, praes, praet, perf))
+    return order
+
+
 def seed_exercises(conn: sqlite3.Connection) -> int:
     items = json.loads((SEED_DIR / "book_exercises.json").read_text(encoding="utf-8"))
     for it in items:
@@ -267,6 +307,7 @@ def seed_all(conn: sqlite3.Connection) -> dict[str, int]:
             "drills": seed_drills(conn),
             "everyday": seed_everyday(conn),
             "artikel": seed_artikel(conn),
+            "verben": seed_verben(conn),
             "cognates": refresh_cognates(conn),
         }
 

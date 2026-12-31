@@ -227,7 +227,7 @@ def test_api_responses_carry_the_front_end_build(client):
 
 def test_practice_api(client):
     today = client.get("/api/practice/today").json()
-    assert 2 <= len(today["formats"]) <= 3 and today["games"]
+    assert 3 <= len(today["formats"]) <= 4 and today["formats"][-1] == "verben" and today["games"]
     assert client.post("/api/practice/result", json={"kind": today["formats"][0], "correct": 5, "total": 6}).status_code == 200
     assert client.get("/api/progress").json()["done_today"]["review"]
 

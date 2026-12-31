@@ -1,0 +1,202 @@
+# Verb forms from the learner's tutor sheet ("Verben in allen Zeitformen"); a word list, not a text.
+# infinitive | English | Präsens (ich) | Präteritum (ich) | Perfekt (ich)
+@alltag Alltag und Grundverben
+sein | to be | bin | war | bin gewesen
+haben | to have | habe | hatte | habe gehabt
+werden | to become | werde | wurde | bin geworden
+machen | to do, make | mache | machte | habe gemacht
+tun | to do | tue | tat | habe getan
+gehen | to go | gehe | ging | bin gegangen
+kommen | to come | komme | kam | bin gekommen
+bleiben | to stay | bleibe | blieb | bin geblieben
+wohnen | to live (reside) | wohne | wohnte | habe gewohnt
+leben | to live | lebe | lebte | habe gelebt
+arbeiten | to work | arbeite | arbeitete | habe gearbeitet
+lernen | to learn | lerne | lernte | habe gelernt
+sprechen | to speak | spreche | sprach | habe gesprochen
+sagen | to say | sage | sagte | habe gesagt
+fragen | to ask | frage | fragte | habe gefragt
+antworten | to answer | antworte | antwortete | habe geantwortet
+hören | to hear | höre | hörte | habe gehört
+zuhören | to listen | höre zu | hörte zu | habe zugehört
+sehen | to see | sehe | sah | habe gesehen
+schauen | to look | schaue | schaute | habe geschaut
+@haushalt Essen, Trinken und Haushalt
+essen | to eat | esse | aß | habe gegessen
+trinken | to drink | trinke | trank | habe getrunken
+kochen | to cook | koche | kochte | habe gekocht
+backen | to bake | backe | backte | habe gebacken
+kaufen | to buy | kaufe | kaufte | habe gekauft
+verkaufen | to sell | verkaufe | verkaufte | habe verkauft
+bezahlen | to pay | bezahle | bezahlte | habe bezahlt
+kosten | to cost | koste | kostete | habe gekostet
+bestellen | to order | bestelle | bestellte | habe bestellt
+aufräumen | to tidy up | räume auf | räumte auf | habe aufgeräumt
+putzen | to clean | putze | putzte | habe geputzt
+waschen | to wash | wasche | wusch | habe gewaschen
+spülen | to wash the dishes | spüle | spülte | habe gespült
+trocknen | to dry | trockne | trocknete | habe getrocknet
+öffnen | to open | öffne | öffnete | habe geöffnet
+schließen | to close | schließe | schloss | habe geschlossen
+benutzen | to use | benutze | benutzte | habe benutzt
+brauchen | to need | brauche | brauchte | habe gebraucht
+suchen | to look for | suche | suchte | habe gesucht
+finden | to find | finde | fand | habe gefunden
+@reisen Bewegung und Reisen
+fahren | to drive, go (by vehicle) | fahre | fuhr | bin gefahren
+laufen | to run, walk | laufe | lief | bin gelaufen
+rennen | to run (fast) | renne | rannte | bin gerannt
+fliegen | to fly | fliege | flog | bin geflogen
+reisen | to travel | reise | reiste | bin gereist
+schwimmen | to swim | schwimme | schwamm | bin geschwommen
+springen | to jump | springe | sprang | bin gesprungen
+steigen | to climb | steige | stieg | bin gestiegen
+fallen | to fall | falle | fiel | bin gefallen
+tragen | to carry, wear | trage | trug | habe getragen
+bringen | to bring | bringe | brachte | habe gebracht
+holen | to fetch | hole | holte | habe geholt
+abholen | to pick up | hole ab | holte ab | habe abgeholt
+verlassen | to leave | verlasse | verließ | habe verlassen
+ankommen | to arrive | komme an | kam an | bin angekommen
+einsteigen | to get in (a vehicle) | steige ein | stieg ein | bin eingestiegen
+aussteigen | to get out (of a vehicle) | steige aus | stieg aus | bin ausgestiegen
+umsteigen | to change (trains) | steige um | stieg um | bin umgestiegen
+warten | to wait | warte | wartete | habe gewartet
+folgen | to follow | folge | folgte | bin gefolgt
+@kontakte Kommunikation und soziale Kontakte
+erzählen | to tell | erzähle | erzählte | habe erzählt
+erklären | to explain | erkläre | erklärte | habe erklärt
+beschreiben | to describe | beschreibe | beschrieb | habe beschrieben
+berichten | to report | berichte | berichtete | habe berichtet
+diskutieren | to discuss | diskutiere | diskutierte | habe diskutiert
+telefonieren | to phone | telefoniere | telefonierte | habe telefoniert
+schreiben | to write | schreibe | schrieb | habe geschrieben
+lesen | to read | lese | las | habe gelesen
+zeigen | to show | zeige | zeigte | habe gezeigt
+treffen | to meet | treffe | traf | habe getroffen
+besuchen | to visit | besuche | besuchte | habe besucht
+kennenlernen | to get to know | lerne kennen | lernte kennen | habe kennengelernt
+helfen | to help | helfe | half | habe geholfen
+danken | to thank | danke | dankte | habe gedankt
+gratulieren | to congratulate | gratuliere | gratulierte | habe gratuliert
+bitten | to ask (for), request | bitte | bat | habe gebeten
+einladen | to invite | lade ein | lud ein | habe eingeladen
+feiern | to celebrate | feiere | feierte | habe gefeiert
+lachen | to laugh | lache | lachte | habe gelacht
+weinen | to cry | weine | weinte | habe geweint
+@denken Denken, Gefühle und Meinungen
+denken | to think | denke | dachte | habe gedacht
+glauben | to believe | glaube | glaubte | habe geglaubt
+wissen | to know (a fact) | weiß | wusste | habe gewusst
+kennen | to know (be familiar with) | kenne | kannte | habe gekannt
+verstehen | to understand | verstehe | verstand | habe verstanden
+vergessen | to forget | vergesse | vergaß | habe vergessen
+sich erinnern | to remember | erinnere mich | erinnerte mich | habe mich erinnert
+hoffen | to hope | hoffe | hoffte | habe gehofft
+lieben | to love | liebe | liebte | habe geliebt
+mögen | to like | mag | mochte | habe gemocht
+hassen | to hate | hasse | hasste | habe gehasst
+fühlen | to feel | fühle | fühlte | habe gefühlt
+sich freuen | to be happy, glad | freue mich | freute mich | habe mich gefreut
+sich ärgern | to get annoyed | ärgere mich | ärgerte mich | habe mich geärgert
+wünschen | to wish | wünsche | wünschte | habe gewünscht
+entscheiden | to decide | entscheide | entschied | habe entschieden
+meinen | to mean, think | meine | meinte | habe gemeint
+überlegen | to consider | überlege | überlegte | habe überlegt
+träumen | to dream | träume | träumte | habe geträumt
+@arbeit Arbeit, Schule und Lernen
+studieren | to study (at university) | studiere | studierte | habe studiert
+üben | to practise | übe | übte | habe geübt
+wiederholen | to repeat | wiederhole | wiederholte | habe wiederholt
+rechnen | to calculate | rechne | rechnete | habe gerechnet
+zählen | to count | zähle | zählte | habe gezählt
+buchstabieren | to spell | buchstabiere | buchstabierte | habe buchstabiert
+übersetzen | to translate | übersetze | übersetzte | habe übersetzt
+verdienen | to earn | verdiene | verdiente | habe verdient
+sparen | to save | spare | sparte | habe gespart
+planen | to plan | plane | plante | habe geplant
+organisieren | to organise | organisiere | organisierte | habe organisiert
+vorbereiten | to prepare | bereite vor | bereitete vor | habe vorbereitet
+kontrollieren | to check | kontrolliere | kontrollierte | habe kontrolliert
+unterschreiben | to sign | unterschreibe | unterschrieb | habe unterschrieben
+schicken | to send | schicke | schickte | habe geschickt
+bekommen | to get, receive | bekomme | bekam | habe bekommen
+versuchen | to try | versuche | versuchte | habe versucht
+schaffen | to manage (it) | schaffe | schaffte | habe geschafft
+beginnen | to begin | beginne | begann | habe begonnen
+@freizeit Tagesablauf und Freizeit
+aufstehen | to get up | stehe auf | stand auf | bin aufgestanden
+aufwachen | to wake up | wache auf | wachte auf | bin aufgewacht
+schlafen | to sleep | schlafe | schlief | habe geschlafen
+einschlafen | to fall asleep | schlafe ein | schlief ein | bin eingeschlafen
+duschen | to shower | dusche | duschte | habe geduscht
+baden | to bathe | bade | badete | habe gebadet
+sich anziehen | to get dressed | ziehe mich an | zog mich an | habe mich angezogen
+sich ausziehen | to get undressed | ziehe mich aus | zog mich aus | habe mich ausgezogen
+aufhören | to stop | höre auf | hörte auf | habe aufgehört
+anfangen | to start | fange an | fing an | habe angefangen
+fernsehen | to watch TV | sehe fern | sah fern | habe ferngesehen
+spielen | to play | spiele | spielte | habe gespielt
+tanzen | to dance | tanze | tanzte | habe getanzt
+singen | to sing | singe | sang | habe gesungen
+fotografieren | to take photos | fotografiere | fotografierte | habe fotografiert
+malen | to paint | male | malte | habe gemalt
+zeichnen | to draw | zeichne | zeichnete | habe gezeichnet
+sammeln | to collect | sammle | sammelte | habe gesammelt
+spazieren gehen | to go for a walk | gehe spazieren | ging spazieren | bin spazieren gegangen
+trainieren | to train | trainiere | trainierte | habe trainiert
+@modal Modalverben und Hilfsverben
+können | can, to be able to | kann | konnte | habe gekonnt
+müssen | must, to have to | muss | musste | habe gemusst
+wollen | to want | will | wollte | habe gewollt
+sollen | should, to be supposed to | soll | sollte | habe gesollt
+dürfen | may, to be allowed to | darf | durfte | habe gedurft
+lassen | to let, leave | lasse | ließ | habe gelassen
+scheinen | to seem, shine | scheine | schien | habe geschienen
+@weitere Weitere wichtige Alltagsverben
+geben | to give | gebe | gab | habe gegeben
+nehmen | to take | nehme | nahm | habe genommen
+verlieren | to lose | verliere | verlor | habe verloren
+gewinnen | to win | gewinne | gewann | habe gewonnen
+halten | to hold, stop | halte | hielt | habe gehalten
+legen | to lay, put (flat) | lege | legte | habe gelegt
+stellen | to put (upright) | stelle | stellte | habe gestellt
+sitzen | to sit (be sitting) | sitze | saß | habe gesessen
+stehen | to stand | stehe | stand | habe gestanden
+liegen | to lie (be lying) | liege | lag | habe gelegen
+setzen | to set, put | setze | setzte | habe gesetzt
+hängen | to hang (be hanging) | hänge | hing | habe gehangen
+schneiden | to cut | schneide | schnitt | habe geschnitten
+reparieren | to repair | repariere | reparierte | habe repariert
+wechseln | to change, exchange | wechsle | wechselte | habe gewechselt
+ändern | to change | ändere | änderte | habe geändert
+vergleichen | to compare | vergleiche | verglich | habe verglichen
+gehören | to belong | gehöre | gehörte | habe gehört
+fehlen | to be missing | fehle | fehlte | habe gefehlt
+@a2 Weitere nützliche A2-Verben
+empfehlen | to recommend | empfehle | empfahl | habe empfohlen
+anbieten | to offer | biete an | bot an | habe angeboten
+anrufen | to call (phone) | rufe an | rief an | habe angerufen
+aufmachen | to open | mache auf | machte auf | habe aufgemacht
+zumachen | to close | mache zu | machte zu | habe zugemacht
+mitbringen | to bring along | bringe mit | brachte mit | habe mitgebracht
+mitnehmen | to take along | nehme mit | nahm mit | habe mitgenommen
+einpacken | to pack | packe ein | packte ein | habe eingepackt
+auspacken | to unpack | packe aus | packte aus | habe ausgepackt
+aufpassen | to pay attention | passe auf | passte auf | habe aufgepasst
+sich beeilen | to hurry | beeile mich | beeilte mich | habe mich beeilt
+sich interessieren | to be interested | interessiere mich | interessierte mich | habe mich interessiert
+sich fühlen | to feel | fühle mich | fühlte mich | habe mich gefühlt
+sich treffen | to meet (up) | treffe mich | traf mich | habe mich getroffen
+sich entschuldigen | to apologise | entschuldige mich | entschuldigte mich | habe mich entschuldigt
+sich anmelden | to register | melde mich an | meldete mich an | habe mich angemeldet
+sich ausruhen | to rest | ruhe mich aus | ruhte mich aus | habe mich ausgeruht
+sich waschen | to wash (oneself) | wasche mich | wusch mich | habe mich gewaschen
+sich setzen | to sit down | setze mich | setzte mich | habe mich gesetzt
+mieten | to rent | miete | mietete | habe gemietet
+vermieten | to rent out | vermiete | vermietete | habe vermietet
+buchen | to book | buche | buchte | habe gebucht
+reservieren | to reserve | reserviere | reservierte | habe reserviert
+passieren | to happen | es passiert | es passierte | es ist passiert
+sterben | to die | sterbe | starb | bin gestorben
+entstehen | to arise, develop | entstehe | entstand | bin entstanden
